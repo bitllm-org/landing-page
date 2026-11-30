@@ -9,11 +9,11 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 
 | path | what it is |
 |---|---|
-| `public/index.html`, `public/home.js` | the landing page and its script: live map, install commands, roles, model naming, access rules |
+| `public/index.html`, `public/home.js` | the landing page and its script: why, live map, install commands, the models online and who can read a prompt, client settings, access rules. The page reads without the script; the script adds the live data |
 | `public/docs/index.html` | the architecture page: discovery, connectivity, request path, receipts, audits, privacy |
-| `public/site.css` | the one stylesheet shared by both pages; its tokens follow the dashboard |
-| `public/fonts/` | JetBrains Mono and Arimo, from [bitllm-org/branding](https://github.com/bitllm-org/branding), so every OS shows the same letters |
-| `public/world.svg` | the world outline behind the live map |
+| `public/site.css` | the one stylesheet shared by both pages: white, indigo, one column. It no longer follows the dashboard's dark tokens |
+| `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
+| `public/world.svg`, `public/stitch.svg` | the world outline and the one cross stitch the map is drawn with: the stylesheet tiles the stitch and cuts it to the land |
 | `public/favicon.svg`, `public/logo-128.png` | the mark, from [bitllm-org/branding](https://github.com/bitllm-org/branding) |
 | `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
@@ -25,12 +25,17 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 ## Live map
 
 `GET /network.json` is answered from the `network` key in the Worker's KV namespace. A GitHub
-workflow in the node repository writes that key about every twenty minutes, and the key expires one hour
+workflow in the node repository writes that key about every four minutes, and the key expires one hour
 after the last write. The snapshot has counts per model and per ~156 km cell and no peer ids or
 addresses. If the key is empty the page shows an empty network instead of failing. If KV fails the
 Worker answers 503 with a JSON error and the page says live data is unavailable. The page marks a
-snapshot stale and blanks its totals after 30 minutes; scheduled runs can run late, so 15 minutes
-is ordinary.
+snapshot stale after 15 minutes.
+
+The snapshot does not say who can read a prompt. The page marks a model as sealed to a TEE only if
+its name is in the `SEALED` list in `public/home.js`, which mirrors `teeModels` in
+`internal/node/aci.go` of the node repository: a v0.6.0+ gateway refuses to send those names in the
+clear, whoever announces them. Keep the two lists the same, and never mark a model as sealed by a
+pattern or a prefix.
 
 ## Editing
 

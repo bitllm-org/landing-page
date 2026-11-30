@@ -3,512 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>BitLLM_: peer-to-peer inference for open models</title>
+<meta name="color-scheme" content="light">
+<title>BitLLM: intelligence, person to person</title>
 <link rel="canonical" href="https://bitllm.org/">
-<meta name="description" content="BitTorrent for local LLMs. Share your local model, use everyone's. One binary, MIT licensed, no coordinator.">
+<meta name="description" content="People run open models on their own machines and share them with each other. BitLLM is the thread between them. One binary, MIT licensed, no company in the middle.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo-128.png">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Setup steps for AI agents">
-<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<div class="window">
-  <div class="titlebar">
-    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="win-title">bitllm <span class="sep">/</span> home</span>
-    <nav class="tnav" aria-label="Site">
+<div class="selvedge" aria-hidden="true"></div>
+<main>
+  <header class="site">
+    <a class="mark" href="/">BitLLM</a>
+    <nav aria-label="Site">
+      <a href="#why">Why</a>
       <a href="#network">Network</a>
-      <a href="#use">Use</a>
-      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#use">Use it</a>
+      <a href="#share">Share</a>
       <a href="/docs/">Docs</a>
-      <a href="#releases">Releases</a>
+      <a href="https://github.com/bitllm-org/bitllm">Source</a>
     </nav>
-    <a class="gh" href="https://github.com/bitllm-org/bitllm" aria-label="Source on GitHub: bitllm-org/bitllm">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      <span class="long">bitllm-org/bitllm</span><span class="short">source</span>
-      <span class="ver" data-version hidden></span>
-    </a>
-  </div>
+  </header>
 
-  <div class="page">
-    <header class="site-header">
-      <div class="brand">
-        <a class="wordmark" href="/">BitLLM<span class="caret" aria-hidden="true">_</span></a>
-        <span class="tagline">// peer-to-peer inference for open models</span>
-      </div>
-      <div class="net" id="net"><i class="dot" aria-hidden="true"></i><span id="net-text">Checking the network...</span></div>
-      <a class="peer" href="https://github.com/bitllm-org/bitllm">github.com/bitllm-org/bitllm</a>
-    </header>
+  <h1>Intelligence,<br>person to person.</h1>
 
-    <section class="hero">
-      <p class="comment">// open source, peer-to-peer, invite-only beta</p>
-      <h1><span class="prompt" aria-hidden="true">$</span><span>Use open models.<br>Not someone's API.</span></h1>
-      <p class="lede">BitTorrent for local LLMs. Share your local model, use everyone's. Your agent talks to <code>127.0.0.1:7778</code>, and a peer answers.</p>
-      <div class="cta">
-        <a class="btn" href="#install">Install</a>
-        <a class="btn line" href="https://github.com/bitllm-org/bitllm">View source on GitHub</a>
-      </div>
+  <section id="why" aria-label="Why">
+    <p>People run open models on their own machines and share them with each other. BitLLM is the thread between them. No company sits in the middle, there is no token, and there is no account to ask for.</p>
+    <p>A model behind one company's API answers on that company's terms: in the countries it serves, on the questions it allows, for as long as it chooses. A model on someone's own machine answers because that person decided to share it. Every machine that joins makes the whole harder to switch off.</p>
+    <p><b>Freedom was never granted. It was shared.</b></p>
+  </section>
 
-      <div class="editor" id="install">
-        <div class="editor-bar">
-          <div class="tabs" role="tablist" aria-label="Install"></div>
-          <button class="copy" type="button">copy</button>
-        </div>
-        <div class="code">
-          <pre class="gutter" aria-hidden="true"></pre>
-          <pre class="snip">curl -fsSL https://bitllm.org/install.sh | sh
+  <section id="network" aria-label="The network right now">
+    <div class="cloth">
+      <div class="land"></div>
+      <svg id="map-svg" viewBox="0 0 360 150" role="img" aria-label="Map of the nodes sharing models now, by declared region">
+        <g id="map-threads" aria-hidden="true"></g>
+        <g id="map-dots"></g>
+      </svg>
+    </div>
+    <p class="cap" id="map-note" aria-live="polite">Loading the live map...</p>
+    <p class="cap" id="map-unlocated" hidden></p>
+    <p class="cap"><span id="map-time"></span> Operators declare their own location. Nothing is guessed from an IP. <a href="/docs/#map">How the map is built</a>.</p>
+  </section>
+
+  <h2 id="install">Install</h2>
+  <div class="cmd">
+    <pre>curl -fsSL https://bitllm.org/install.sh | sh
 ~/.local/bin/bitllm</pre>
-        </div>
-      </div>
-      <p class="note">Runs on macOS (Apple silicon), Linux (x86-64, arm64) and Windows.</p>
-      <p class="alts"><a href="https://github.com/bitllm-org/bitllm/releases/latest">Releases</a><a href="/llms.txt">Setup for AI agents</a></p>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p class="small">macOS (Apple silicon) and Linux (x86-64, arm64). On Windows, in PowerShell:</p>
+  <div class="cmd">
+    <pre>irm https://bitllm.org/install.ps1 | iex
+&amp; "$env:LOCALAPPDATA\bitllm\bitllm.exe"</pre>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p class="small">Or <a href="#source">build from source</a>, or take a binary from <a href="https://github.com/bitllm-org/bitllm/releases/latest">the latest release</a>. Setting it up with an AI agent? Give it <a href="/llms.txt">llms.txt</a>.</p>
+  <p>Then open <code>http://127.0.0.1:7778</code>. The page there lists the models online and gives you the settings for your tools.</p>
 
-      <nav class="flow" aria-label="Sections">
-        <a href="#network"><b>01</b>network</a>
-        <a href="#use"><b>02</b>use</a>
-        <a href="#how"><b>03</b>design</a>
-        <a href="#features"><b>04</b>features</a>
-        <a href="#models"><b>05</b>names</a>
-        <a href="#access"><b>06</b>access</a>
-        <a href="#source"><b>07</b>source</a>
-        <a href="#releases"><b>08</b>releases</a>
-      </nav>
-    </section>
+  <h2 id="models">Online now</h2>
+  <div class="tbl">
+    <table class="live">
+      <thead><tr><th>Model</th><th>Free slots</th><th>Who can read your prompt</th></tr></thead>
+      <tbody id="map-models"><tr><td colspan="3">Loading...</td></tr></tbody>
+    </table>
+  </div>
+  <p class="small">On most models the machine that answers reads your prompt, like any API provider, so you are trusting its owner. Do not send secrets. A sealed model is different: your node encrypts each request for a TEE it has verified, and no relay or operator can read it. Your own node says which is which, as <code>privacy</code> in <code>GET /v1/models</code>.</p>
+  <p class="small">Free slots count a node once per model it serves, so a node with two models adds to both rows.</p>
 
-    <section class="step" id="dashboard">
-      <div class="step-head">
-        <h2>What you get after install</h2>
-        <span class="head-meta">// the page at 127.0.0.1:7778</span>
-      </div>
-      <p class="mini">Pick a model <span class="head-meta" id="models-meta">// online right now</span></p>
-      <div class="inventory">
-        <div class="list-head" aria-hidden="true"><span></span><span>model</span><span>availability</span></div>
-        <div id="model-list" role="radiogroup" aria-label="Models on the network"><div class="empty">Looking for models...</div></div>
-      </div>
-      <p class="mini">Paste this into your tool <span class="head-meta">// pick your client</span></p>
-      <div class="editor" id="client">
-        <div class="editor-bar">
-          <div class="tabs" role="tablist" aria-label="Client"></div>
-          <button class="copy" type="button">copy</button>
-        </div>
-        <div class="code">
-          <pre class="gutter" aria-hidden="true"></pre>
-          <pre class="snip"></pre>
-        </div>
-      </div>
-      <p class="mini">Check it answers <span class="head-meta">// a real request through your gateway</span></p>
-      <div class="console">
-        <div class="console-bar"><span>terminal</span><span>POST /v1/chat/completions</span></div>
-        <div class="console-body">
-          <div class="cmdline"><span class="ps1" aria-hidden="true">$</span><span class="run">Send a test message</span></div>
-          <div class="result"><span class="dim">// this button is on your dashboard</span></div>
-        </div>
-      </div>
-    </section>
+  <!-- Sponsor note, 30 November to 7 December 2026. When Phala sends a tracked
+       link or a code, replace the two hrefs marked data-phala below. -->
+  <aside class="sponsor" id="phala" aria-label="This week's sponsor">
+    <h3>This week: a sealed model, paid for by Phala</h3>
+    <p>From 30 November 2026, Phala is giving the network a week of compute for <code>phala/deepseek-v4.1-flash-1017-uncensored</code>. It runs inside Phala's TEE, and your node seals every request to it end to end. It needs bitllm v0.6.0 or newer.</p>
+    <p>To use Phala's confidential inference with a key of your own, <a data-phala="buy" href="https://redpill.ai">buy tokens at redpill.ai</a>. <a data-phala="home" href="https://phala.com">Powered by Phala</a>.</p>
+  </aside>
 
-    <section class="step" aria-label="Repository">
-      <dl class="strip">
-        <dt>source</dt>
-        <dd><a href="https://github.com/bitllm-org/bitllm">github.com/bitllm-org/bitllm</a><button class="copy-url" type="button" data-copy="https://github.com/bitllm-org/bitllm">copy</button></dd>
-        <dt>license</dt>
-        <dd><a href="https://github.com/bitllm-org/bitllm/blob/main/LICENSE">MIT</a><span>written in Go</span><span data-version-row hidden>latest release <a data-version-link href="https://github.com/bitllm-org/bitllm/releases/latest"></a></span><a href="https://github.com/bitllm-org/bitllm/stargazers">Star on GitHub</a></dd>
-        <dt>clients</dt>
-        <dd>Claude Code, Cline, Continue, OpenCode, Aider</dd>
-        <dt>servers</dt>
-        <dd>vLLM, SGLang, llama.cpp, Ollama, LM Studio</dd>
-      </dl>
-    </section>
+  <h2 id="use">Use it from your tools</h2>
+  <p>Your node speaks the OpenAI and Anthropic APIs on one local port. Pick a model and copy the settings. The API key can be any string.</p>
+  <p><label for="model">Model</label> <select id="model"><option>MODEL</option></select></p>
+  <details open>
+    <summary>Claude Code</summary>
+    <div class="cmd">
+      <pre data-model>export ANTHROPIC_BASE_URL=http://127.0.0.1:7778
+export ANTHROPIC_API_KEY=bitllm
+export ANTHROPIC_MODEL=MODEL
+export ANTHROPIC_DEFAULT_OPUS_MODEL=MODEL
+export ANTHROPIC_DEFAULT_SONNET_MODEL=MODEL
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=MODEL
+export CLAUDE_CODE_SUBAGENT_MODEL=MODEL
+claude</pre>
+      <button class="copy" type="button">Copy</button>
+    </div>
+  </details>
+  <details>
+    <summary>Cline, Continue, OpenCode, Aider and other OpenAI clients</summary>
+    <div class="cmd">
+      <pre data-model>Base URL:  http://127.0.0.1:7778/v1
+API key:   bitllm  (any value)
+Model:     MODEL</pre>
+      <button class="copy" type="button">Copy</button>
+    </div>
+  </details>
+  <details>
+    <summary>pi</summary>
+    <div class="cmd">
+      <pre data-model>// ~/.pi/agent/models.json, under "providers"
+"bitllm": {
+  "baseUrl": "http://127.0.0.1:7778/v1",
+  "api": "openai-completions",
+  "apiKey": "bitllm",
+  "models": [{ "id": "MODEL" }]
+}</pre>
+      <button class="copy" type="button">Copy</button>
+    </div>
+  </details>
+  <details>
+    <summary>curl</summary>
+    <div class="cmd">
+      <pre data-model>curl http://127.0.0.1:7778/v1/chat/completions \
+  -d '{"model":"MODEL","messages":[{"role":"user","content":"hi"}]}'</pre>
+      <button class="copy" type="button">Copy</button>
+    </div>
+  </details>
 
-    <section class="step" id="network">
-      <div class="step-head">
-        <span class="num">01</span>
-        <h2>The network right now</h2>
-        <span class="head-meta" id="map-time">loading...</span>
-      </div>
-      <p class="sub">Updated every few minutes. Operators declare their own location. Nothing is guessed from an IP.</p>
-
-      <div class="stats" aria-label="Live network totals">
-        <div class="stat"><b class="big" id="stat-nodes">-</b><span>nodes serving</span></div>
-        <div class="stat"><b class="big" id="stat-models">-</b><span>models online</span></div>
-        <div class="stat"><b class="big" id="stat-free">-</b><span>free slots</span></div>
-        <div class="stat"><b class="big" id="stat-slots">-</b><span>total slots</span></div>
-      </div>
-
-      <div class="map-card">
-        <div class="console-bar"><span class="live off" id="map-live"><i aria-hidden="true"></i> live map</span><span>--location</span></div>
-        <div class="map">
-          <svg id="map-svg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of nodes serving models now, grouped by declared region">
-            <image href="/world.svg" x="0" y="0" width="360" height="150"/>
-            <g id="map-dots"></g>
-          </svg>
-        </div>
-        <p class="map-note" id="map-note">Loading the live map...</p>
-        <div class="legend">
-          <span><i class="share"></i> serving node</span>
-          <span><i class="unloc"></i> no declared location</span>
-        </div>
-      </div>
-
-      <div class="table-wrap" aria-label="Models online now">
-        <table>
-          <thead><tr><th>Model</th><th class="n">Nodes</th><th class="n">Free slots</th></tr></thead>
-          <tbody id="map-models"><tr><td colspan="3">Loading...</td></tr></tbody>
-        </table>
-      </div>
-      <p class="note">Free slots in this table count a node once per model it serves, so a node with two models adds to both rows.</p>
-      <p class="more"><a href="/docs/#map">How the map is built and what it does not reveal →</a></p>
-    </section>
-
-    <section class="step" id="use">
-      <div class="step-head">
-        <span class="num">02</span>
-        <h2>Use it, or add a GPU</h2>
-        <span class="head-meta">// same binary, three jobs</span>
-      </div>
-      <p class="sub">One binary. Flags decide what it does.</p>
-
-      <div class="duo">
-        <div>
-          <h3>Point your agent here</h3>
-          <p>Install, run, open <code>127.0.0.1:7778</code>. Pick a model, copy the snippet, send a test message.</p>
-        </div>
-        <div class="editor">
-          <div class="editor-bar"><div class="tabs"><span class="file">gateway</span></div></div>
-          <div class="code">
-            <pre class="gutter" aria-hidden="true"></pre>
-            <pre class="snip" data-hl># Anthropic clients: no /v1
-ANTHROPIC_BASE_URL=http://127.0.0.1:7778
-
-# OpenAI clients
-Base URL:  http://127.0.0.1:7778/v1
-API key:   bitllm  (any value)</pre>
-          </div>
-        </div>
-      </div>
-
-      <div class="duo flip">
-        <div>
-          <h3>Share a local server</h3>
-          <p>Point BitLLM at vLLM, SGLang, llama.cpp, Ollama or LM Studio. Every model it lists is shared. No port forwarding.</p>
-          
-        </div>
-        <div>
-          <div class="editor">
-            <div class="editor-bar"><div class="tabs"><span class="file">share every model your server lists</span></div><button class="copy" type="button">copy</button></div>
-            <div class="code">
-              <pre class="gutter" aria-hidden="true"></pre>
-              <pre class="snip" data-hl>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
-            </div>
-          </div>
-          <div class="console gap">
-            <div class="console-bar"><span>bitllm top</span><span>example</span></div>
-            <div class="console-body"><pre class="draw top" role="img" aria-label="Example of the bitllm top terminal view: peers, what this node serves, work exchanged, credit rate and the log."><span class="i">bitllm v0.5.0</span>   12D3KooWB…PFw2o   up 3h12m   peers 3   inflight 1
-<span class="d">────────────────────────────────────────────────────────────</span>
-<span class="i">PEERS</span>                                            3 connected
-  12D3KooWA…x7Qm2  out  direct  203.0.113.10
-  12D3KooWD…kP9tZ  out  relay   203.0.113.11
-  12D3KooWQ…b4rLe  in   direct  198.51.100.7
-<span class="d">────────────────────────────────────────────────────────────</span>
-<span class="i">SERVING</span>  nvidia/GLM-5.3-Flash-NVFP4              upstream up
-<span class="d">────────────────────────────────────────────────────────────</span>
-<span class="i">WORK EXCHANGED</span>                                       credits
-                    did for you     you did         net
-  12D3KooWD…kP9tZ            12      86,057     -86,045
-  total                      12      86,057     -86,045
-<span class="d">────────────────────────────────────────────────────────────</span>
-<span class="i">RATE</span>     ▁▂▃▅█▃▁   124 credits/min
-<span class="d">────────────────────────────────────────────────────────────</span>
-<span class="i">LOG</span>                                               last lines
-  2026/11/05 17:29:32 gateway http://127.0.0.1:7778/v1
-<span class="d">q quit   ·   the node keeps running</span></pre></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="duo">
-        <div>
-          <h3>Add a public relay</h3>
-          <p>A host with inbound TCP and UDP 4001 runs <code>--public</code>. It needs no model once the seeds run v0.5.0. NATed nodes can then reserve on it.</p>
-        </div>
-        <div>
-          <div class="editor">
-            <div class="editor-bar"><div class="tabs"><span class="file">public relay</span></div><button class="copy" type="button">copy</button></div>
-            <div class="code">
-              <pre class="gutter" aria-hidden="true"></pre>
-              <pre class="snip" data-hl>bitllm --public --port 4001 \
+  <h2 id="share">Share a model</h2>
+  <p>If you already run vLLM, SGLang, llama.cpp, Ollama or LM Studio, point BitLLM at it. Every model the server lists is shared. No port forwarding.</p>
+  <div class="cmd">
+    <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p class="small">Add <code>--location LAT,LON</code> to put a stitch on the map. Any point in your city is enough: only a cell of about 156 km leaves your machine.</p>
+  <p>A host with inbound TCP and UDP 4001 can also run as a public relay, so that nodes behind NAT can reach each other. It needs no model once the seeds run v0.5.0.</p>
+  <div class="cmd">
+    <pre>bitllm --public --port 4001 \
   --announce /ip4/203.0.113.11/tcp/4001 \
   --announce /ip4/203.0.113.11/udp/4001/quic-v1</pre>
-            </div>
-          </div>
-          <div class="console gap">
-            <div class="console-body"><pre class="draw" role="img" aria-label="A NATed node reserves on the seed and on your public relay.">NATed node <span class="d">──┬──▶</span> seed
-              <span class="d">└──▶</span> <span class="i">your relay</span>   <span class="d">relay=true</span></pre></div>
-          </div>
-        </div>
-      </div>
-      <p class="more"><a href="/docs/#serving">Sharing, model names and public relays in the docs →</a></p>
-    </section>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p class="small"><a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">The checklist for hosting a GPU</a>. <a href="/docs/#serving">Sharing, model names and public relays in the docs</a>.</p>
 
-    <section class="step" id="how">
-      <div class="step-head">
-        <span class="num">03</span>
-        <h2>No coordinator. No database.</h2>
-        <span class="head-meta">// the path of one request</span>
-      </div>
-      <p class="sub">A seed is how a new node gets in. After that, peers find each other.</p>
+  <h2 id="access">Who gets served</h2>
+  <p>You need no account to try it. The beta is invite-only in the BitTorrent sense: membership decides who gets a free slot first.</p>
+  <ol class="rules">
+    <li><b>An invite gets you served on any free slot.</b> Uninvited nodes are served only when a server is idle, unless its owner opens it to everyone.</li>
+    <li><b>There is no daily quota by default.</b> A server owner can set one.</li>
+    <li><b>Sharing makes you a contributor:</b> 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.</li>
+  </ol>
+  <p class="small">An invite is a signature: an Ethereum account signs it and nodes gossip it. A root can revoke an account. It and everyone it invited are then served like uninvited nodes.</p>
 
-      <ol class="path" aria-label="The path of one request">
-        <li><b>agent</b><span>POST /v1/chat/completions</span></li>
-        <li><b>gateway</b><span>127.0.0.1:7778</span><span class="aside">Your own model stops here: no peer, no receipt.</span></li>
-        <li><b>find</b><span>gossip, then the DHT</span></li>
-        <li><b>link</b><span>direct or relay</span></li>
-        <li><b>serving node</b><span>queue, then --upstream</span></li>
-        <li><b>answer</b><span>tokens stream back</span></li>
-        <li><b>receipt</b><span>both sides sign, then it gossips</span></li>
-      </ol>
+  <h2 id="how">How a request travels</h2>
+  <p>Your tool calls <code>127.0.0.1:7778</code>. Your node finds a peer that serves the model, through gossip and then a DHT. It connects directly when the routers allow it and through a relay when they do not, and the answer streams back. Both sides sign a receipt for the work. There is no coordinator and no database.</p>
+  <ul id="features">
+    <li><b>Two APIs.</b> OpenAI and Anthropic requests on one local port.</li>
+    <li><b>bitllm top.</b> A live view of your node in the terminal.</li>
+    <li><b>Self-update.</b> Only to a release signed with a key in the binary. It restarts when idle, or at the next start on Windows. <code>--auto-update=false</code> turns it off.</li>
+    <li><b>Credits.</b> Every job you serve earns credits: <code>prompt/4 + completion</code> tokens.</li>
+    <li><b>--audit.</b> Opt-in spot checks on the peers that answer you.</li>
+  </ul>
+  <p class="small"><a href="/docs/">Read the whole architecture</a>.</p>
 
-      <div class="grid two gap">
-        <div class="card">
-          <h3>Find each other</h3>
-          <p>A DNS seed for first contact, then gossip and a Kademlia DHT.</p>
-        </div>
-        <div class="card">
-          <h3>Get through NAT</h3>
-          <p>A relay carries the first bytes. Hole punching goes direct when routers allow it. Transport is encrypted.</p>
-        </div>
-        <div class="card">
-          <h3>Stream the answer</h3>
-          <p>Your gateway speaks OpenAI and Anthropic, picks a free slot, or queues.</p>
-        </div>
-        <div class="card">
-          <h3>Count the work</h3>
-          <p>Client and server both sign a receipt. Anyone can count the credits.</p>
-        </div>
-      </div>
+  <h2 id="limits">What to know before you send anything</h2>
+  <ul>
+    <li><b>The host reads the prompt</b>, except on a sealed model. Do not send secrets.</li>
+    <li><b>Peers can learn your IP address</b>, from a direct connection or from the addresses hole punching sends. Use a VPN if that matters.</li>
+    <li><b>Outside a sealed model, nothing is verified yet.</b> A node can claim a model it does not serve. Audits are opt-in spot checks, not proof of weights. What credits will be worth is not decided yet.</li>
+    <li><b>A host decides whom it serves</b> and can refuse a node that uses it to attack systems it has no permission to test.</li>
+    <li><b>Some things are still central</b>, though none of them sits in the path of a request: one account at the top of the invite tree, releases from one GitHub repository signed with keys built into the binary, the default auditor behind <code>--audit</code>, and the Cloudflare store that feeds the map on this page.</li>
+  </ul>
 
-      <div class="grid two gap">
-        <div class="card">
-          <h3>Relay, then direct</h3>
-          <pre class="draw" role="img" aria-label="First the request goes through a relay. If hole punching works, the peers connect directly."><span class="d">first</span>   you <span class="d">──▶</span> relay <span class="d">──▶</span> peer
-
-<span class="d">then</span>    you <span class="d">───────────▶</span> peer</pre>
-          <p class="note">If the routers do not allow it, the request stays on the relay.</p>
-        </div>
-        <div class="card">
-          <h3>One receipt</h3>
-          <pre class="draw" aria-label="The fields of a receipt"><span class="i">job  model  client  server</span>
-<span class="i">prompt_tokens  completion_tokens</span>
-<span class="i">output_sha256  ts</span>
-credits = prompt/4 + completion
-<span class="d">client_sig  server_sig</span></pre>
-          <p class="note">Not verified: that the named model ran, or the token counts.</p>
-        </div>
-      </div>
-
-      <p class="mini">Still central <span class="head-meta">// not in the request path</span></p>
-      <dl class="strip">
-        <dt>root key</dt>
-        <dd><span>One account sits at the top of the invite tree. Its address is built into the binary.</span></dd>
-        <dt>auto-update</dt>
-        <dd><span>Nodes install new releases from one GitHub repository, signed with keys built into the binary. --auto-update=false turns it off.</span></dd>
-        <dt>auditor</dt>
-        <dd><span>--audit uses a node the maintainers run by default. --auditor replaces it.</span></dd>
-        <dt>KV</dt>
-        <dd><span>A Cloudflare Worker cron asks a GitHub workflow to write this site's map to KV whenever the snapshot is more than three minutes old, so it lands about every four minutes. The key expires one hour after the last write.</span></dd>
-      </dl>
-      <p class="more"><a href="/docs/">Read the whole architecture →</a></p>
-    </section>
-
-    <section class="step" id="features">
-      <div class="step-head">
-        <span class="num">04</span>
-        <h2>Features</h2>
-        <span class="head-meta">// all in the one binary</span>
-      </div>
-      <div class="grid three">
-        <div class="card"><h3>Two APIs</h3><p>OpenAI and Anthropic requests on one local port.</p></div>
-        <div class="card"><h3>bitllm top</h3><p>A live view of your node in the terminal.</p></div>
-        <div class="card"><h3>Self-update</h3><p>Updates only to a release signed with a key in the binary. Restarts when idle, or at the next start on Windows. <code>--auto-update=false</code> turns it off.</p></div>
-        <div class="card"><h3>Credits</h3><p>Every job you serve earns credits.</p></div>
-        <div class="card"><h3>--location</h3><p>Opt in to the map with a coarse cell of about 156 km.</p></div>
-        <div class="card"><h3>--audit</h3><p>Opt-in spot checks on the peers that answer you.</p></div>
-      </div>
-    </section>
-
-    <section class="step" id="models">
-      <div class="step-head">
-        <span class="num">05</span>
-        <h2>A name is the model, not the machine.</h2>
-      </div>
-      <p class="sub">Two machines with one name are interchangeable. If one stops answering, the gateway tries another.</p>
-
-      <div class="console">
-        <div class="console-body"><pre class="draw" role="img" aria-label="Two hosts announce one model name. If the first stops answering, the gateway tries the second."><span class="i">nvidia/GLM-5.3-Flash-NVFP4</span>
-<span class="d">├─</span> host a   stops answering
-<span class="d">└─</span> host b   the gateway tries this one
-<span class="d">// no failover after the first byte</span></pre></div>
-      </div>
-
-      <div class="grid three gap">
-        <div class="card">
-          <h3>Use the Hugging Face id</h3>
-          <p><code>nvidia/GLM-5.3-Flash-NVFP4</code>, exactly as published. Hosts of the same repo match without a registry.</p>
-        </div>
-        <div class="card">
-          <h3>Name the actual weights</h3>
-          <p>For a quant or fine-tune, add a suffix: <code>...-fp4-alesha</code>. One name, one set of weights.</p>
-        </div>
-        <div class="card">
-          <h3>Just serve it</h3>
-          <p>Any stable id works, with no registration. Models you add later appear without a restart.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="step" id="access">
-      <div class="step-head">
-        <span class="num">06</span>
-        <h2>Invite-only, in the BitTorrent sense.</h2>
-      </div>
-      <p class="sub">No account needed to try it. Membership decides who gets a free slot first.</p>
-
-      <ol class="rules">
-        <li><span class="n">i</span><div><b>An invite gets you served on any free slot.</b> Uninvited nodes are served only when a server is idle, unless its owner opens it to everyone.</div></li>
-        <li><span class="n">ii</span><div><b>There is no daily quota by default.</b> A server owner can set one.</div></li>
-        <li><span class="n">iii</span><div><b>Sharing makes you a contributor:</b> 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.</div></li>
-      </ol>
-
-      <div class="console gap">
-        <div class="console-body"><pre class="draw" role="img" aria-label="The invite tree: a root has unlimited invites, a member has 3, and a member whose nodes have served has 10."><span class="i">root</span>                 <span class="d">unlimited invites</span>
-<span class="d">└─</span> <span class="i">member</span>            <span class="d">3 invites</span>
-   <span class="d">└─</span> <span class="i">has served</span>     <span class="d">10 invites</span></pre></div>
-      </div>
-
-      <div class="grid three gap">
-        <div class="card"><h3>Invites are signatures</h3><p>An Ethereum account signs an invite and nodes gossip it. A root can revoke an account. It and everyone it invited are then served like uninvited nodes.</p></div>
-        <div class="card"><h3>The server reads the prompt</h3><p>Like any inference provider. Do not send secrets. Peers can learn your IP from a direct connection or from the addresses hole punching sends; use a VPN if that matters. A host decides whom it serves and can refuse a node that uses it to attack systems it has no permission to test.</p></div>
-        <div class="card"><h3>Nothing is verified yet</h3><p>A node can claim a model it does not serve. Audits are opt-in spot checks, not proof of weights. What credits will be worth is not decided yet.</p></div>
-      </div>
-    </section>
-
-    <section class="step" id="source">
-      <div class="step-head">
-        <span class="num">07</span>
-        <h2>Open source</h2>
-        <span class="head-meta">// MIT licensed</span>
-      </div>
-      <p class="sub">Read it, build it, change it. Every line of the node is on GitHub.</p>
-
-      <div class="duo">
-        <div>
-          <div class="editor">
-            <div class="editor-bar"><div class="tabs"><span class="file">build from source</span></div><button class="copy" type="button">copy</button></div>
-            <div class="code">
-              <pre class="gutter" aria-hidden="true"></pre>
-              <pre class="snip" data-hl>git clone https://github.com/bitllm-org/bitllm.git
+  <h2 id="source">Open source</h2>
+  <p>MIT licensed, written in Go. Read it, build it, change it.</p>
+  <div class="cmd">
+    <pre>git clone https://github.com/bitllm-org/bitllm.git
 cd bitllm
 go build -o bitllm ./cmd/bitllm
 go test -race ./...</pre>
-            </div>
-          </div>
-          <div class="links">
-            <a class="btn" href="https://github.com/bitllm-org/bitllm">View source</a>
-            <a class="btn line" href="https://github.com/bitllm-org/bitllm/issues">Issues</a>
-            <a class="btn line" href="https://github.com/bitllm-org/bitllm/blob/main/CONTRIBUTING.md">Contributing</a>
-            <a class="btn line" href="https://github.com/bitllm-org/bitllm/blob/main/AGENTS.md">AGENTS.md</a>
-            <a class="btn line" href="https://github.com/bitllm-org/bitllm/blob/main/LICENSE">License</a>
-            <a class="btn line" href="https://github.com/bitllm-org/bitllm/graphs/contributors">Contributors</a>
-          </div>
-          <p class="note">Also in the org: <a href="https://github.com/bitllm-org/landing-page">landing-page</a>, this site. <a href="https://github.com/bitllm-org/branding">branding</a>, the mark and fonts. <a href="https://github.com/bitllm-org/.github">.github</a>, the org profile.</p>
-        </div>
-        <div class="editor">
-          <div class="editor-bar"><div class="tabs"><span class="file">bitllm-org/bitllm</span></div></div>
-          <div class="code">
-            <pre class="snip" id="tree"><span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/cmd/bitllm">cmd/bitllm</a>         <span class="cm">the CLI</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/node">internal/node</a>      <span class="cm">the running node</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/protocol">internal/protocol</a>  <span class="cm">the wire contract</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/account">internal/account</a>   <span class="cm">accounts, claims</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/members">internal/members</a>   <span class="cm">the invite tree</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/receipts">internal/receipts</a>  <span class="cm">signed receipts</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/netmap">internal/netmap</a>    <span class="cm">the map</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/assets">internal/assets</a>    <span class="cm">the dashboard</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/tui">internal/tui</a>       <span class="cm">bitllm top</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/internal/update">internal/update</a>    <span class="cm">self-update</span>
-<span class="cm">├─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/deploy">deploy</a>             <span class="cm">seed, GPU host</span>
-<span class="cm">└─</span> <a href="https://github.com/bitllm-org/bitllm/tree/main/docs">docs</a>               <span class="cm">design notes</span></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="step" id="releases">
-      <div class="step-head">
-        <span class="num">08</span>
-        <h2>Releases</h2>
-        <span class="head-meta">// from GitHub</span>
-      </div>
-      <div class="releases" id="rel-list" hidden></div>
-      <p class="more"><a href="https://github.com/bitllm-org/bitllm/releases">All releases on GitHub →</a></p>
-    </section>
-
-    <section class="step">
-      <div class="duo">
-        <div>
-          <h2>Everything, in one place.</h2>
-          <p class="note">Roles, discovery, the request path, receipts, audits, failure modes and privacy.</p>
-          <div class="cta"><a class="btn line" href="/docs/">architecture docs →</a></div>
-        </div>
-        <div class="editor">
-          <div class="editor-bar"><div class="tabs"><span class="file">start here</span></div><button class="copy" type="button">copy</button></div>
-          <div class="code">
-            <pre class="gutter" aria-hidden="true"></pre>
-            <pre class="snip" data-hl>curl -fsSL https://bitllm.org/install.sh | sh
-~/.local/bin/bitllm</pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="columns">
-      <nav aria-label="Project">
-        <h3>Project</h3>
-        <a href="https://github.com/bitllm-org/bitllm">Source</a>
-        <a href="https://github.com/bitllm-org/bitllm/releases">Releases</a>
-        <a href="https://github.com/bitllm-org/bitllm/blob/main/CONTRIBUTING.md">Contributing</a>
-        <a href="https://github.com/bitllm-org/bitllm/blob/main/LICENSE">MIT license</a>
-      </nav>
-      <nav aria-label="Docs">
-        <h3>Docs</h3>
-        <a href="/docs/">Docs</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="https://github.com/bitllm-org/bitllm#readme">README</a>
-        <a href="https://github.com/bitllm-org/bitllm/blob/main/README.zh.md">中文说明</a>
-      </nav>
-      <nav aria-label="Network">
-        <h3>Network</h3>
-        <a href="#network">Live map</a>
-        <a href="#use">Use it</a>
-        <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">Host a GPU</a>
-        <a href="#access">Access</a>
-      </nav>
-      <nav aria-label="Brand">
-        <h3>Brand</h3>
-        <a href="https://github.com/bitllm-org/branding">Brand assets</a>
-        <a href="https://github.com/bitllm-org">GitHub org</a>
-        <a href="https://github.com/bitllm-org/landing-page">This site</a>
-      </nav>
-    </div>
+    <button class="copy" type="button">Copy</button>
   </div>
+  <ul class="links">
+    <li><a href="https://github.com/bitllm-org/bitllm">Source on GitHub</a></li>
+    <li><a href="https://github.com/bitllm-org/bitllm/issues">Issues</a></li>
+    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/CONTRIBUTING.md">Contributing</a></li>
+    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/AGENTS.md">AGENTS.md</a></li>
+    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/LICENSE">License</a></li>
+  </ul>
+  <p class="small" id="releases"><a href="https://github.com/bitllm-org/bitllm/releases">All releases</a><span data-version-row hidden>. The latest is <a data-version-link href="https://github.com/bitllm-org/bitllm/releases/latest"></a></span>.</p>
 
-  <footer class="site-footer">
-    <a class="fm" href="/">BitLLM_</a>
-    <span>Peer-to-peer inference for open models. One binary, MIT licensed, no coordinator.</span>
-    <a class="right" href="https://github.com/bitllm-org/bitllm">github.com/bitllm-org/bitllm</a>
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="https://github.com/bitllm-org/bitllm#readme">README</a></li>
+      <li><a href="https://github.com/bitllm-org/bitllm/blob/main/README.zh.md">中文说明</a></li>
+      <li><a href="https://github.com/bitllm-org/branding">Brand assets</a></li>
+      <li><a href="https://github.com/bitllm-org/landing-page">This site</a></li>
+    </ul>
+    <p>BitLLM. Peer-to-peer inference for open models. One binary, MIT licensed, no coordinator.</p>
   </footer>
-</div>
+</main>
 
 <script src="/home.js"></script>
 </body>
