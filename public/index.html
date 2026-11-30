@@ -29,37 +29,26 @@
 
   <h1>Intelligence,<br>person to person.</h1>
 
-  <p id="why">People run open models on their own machines and share them with each other. BitLLM is the thread between them: no company in the middle, no token, no account to ask for. A model on someone's own machine answers because that person chose to share it, and every machine that joins makes the whole harder to switch off.</p>
+  <p id="why">People run open models on their own machines and share them with each other. BitLLM is the thread between them: no company in the middle, no token, no account.</p>
   <p><b>Freedom was never granted. It was shared.</b></p>
 
-  <p class="doors">
-    <a href="#use">Use models from the network ↓</a>
-    <a href="#share">Share a model of your own ↓</a>
-  </p>
-
-  <h2 id="install">Both start with one line</h2>
+  <h2 id="install">Install</h2>
   <div class="cmd">
     <pre>curl -fsSL https://bitllm.org/install.sh | sh
 ~/.local/bin/bitllm</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">macOS and Linux. On Windows, in PowerShell: <code>irm https://bitllm.org/install.ps1 | iex</code>. Setting it up with an AI agent? Give it <a href="/llms.txt">llms.txt</a>.</p>
+  <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code>. AI agents: <a href="/llms.txt">llms.txt</a>.</p>
 
-  <h2 id="use">Use models from the network</h2>
-  <p>Open <code>http://127.0.0.1:7778</code>. Pick a model there and copy the settings into Claude Code, Cline, or any OpenAI client.</p>
-  <div class="cmd">
-    <pre>Base URL   http://127.0.0.1:7778/v1
-API key    any string</pre>
-  </div>
-  <p class="small">No account is needed to try it. Unless a model is sealed to a TEE, the machine that answers can read your prompt, so do not send secrets.</p>
+  <h2 id="use">Use models</h2>
+  <p>Open <code>http://127.0.0.1:7778</code>, pick a model, and copy the settings into Claude Code or any OpenAI client. No account needed.</p>
 
-  <h2 id="share">Share a model of your own</h2>
-  <p>Already running vLLM, SGLang, llama.cpp, Ollama or LM Studio? Point BitLLM at it. Every model it lists is shared, with no port forwarding.</p>
+  <h2 id="share">Share a model</h2>
+  <p>Point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server. Every job you serve earns credits. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">Hosting checklist</a>.</p>
   <div class="cmd">
     <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">Every job you serve earns credits. Sharing also makes you a contributor: 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">The checklist for hosting</a>.</p>
 
   <h2 id="network">The network right now</h2>
   <div class="cloth">
@@ -70,8 +59,7 @@ API key    any string</pre>
     </svg>
   </div>
   <p class="cap" id="map-note" aria-live="polite">Loading the live map...</p>
-  <p class="cap" id="map-unlocated" hidden></p>
-  <p class="cap" id="map-time"></p>
+  <p class="cap"><span id="map-unlocated" hidden></span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
       <thead><tr><th>Model</th><th>Free slots</th><th>Who can read your prompt</th></tr></thead>
@@ -80,7 +68,7 @@ API key    any string</pre>
   </div>
   <!-- Sponsor note, 30 November to 7 December 2026. When Phala sends a tracked
        link or a code, replace the two hrefs marked data-phala below. -->
-  <p class="small" id="phala">This week the sealed model is paid for by Phala and needs bitllm v0.6.0 or newer. <a data-phala="home" href="https://phala.com">Powered by Phala</a>. For a key of your own, <a data-phala="buy" href="https://redpill.ai">buy tokens at redpill.ai</a>.</p>
+  <p class="small" id="phala">The sealed model is paid for this week by Phala. <a data-phala="home" href="https://phala.com">Powered by Phala</a>. <a data-phala="buy" href="https://redpill.ai">Buy tokens at redpill.ai</a>. <a href="/docs/#privacy">What sealing covers</a>.</p>
 
   <section id="ranking" hidden>
     <h2>Who has shared the most</h2>
@@ -90,7 +78,7 @@ API key    any string</pre>
         <tbody id="rank-rows"></tbody>
       </table>
     </div>
-    <p class="small">One credit is one output token, or four input tokens, served to someone else. Link a wallet in your dashboard to show a name here. <span id="rank-time"></span></p>
+    <p class="small">Credits are tokens served to others. Link a wallet in your dashboard to show a name. <span id="rank-time"></span></p>
   </section>
 
   <footer class="foot">
@@ -103,7 +91,6 @@ API key    any string</pre>
       <li><a href="https://github.com/bitllm-org/bitllm/releases/latest">Releases<span data-version-row hidden> (<span data-version></span>)</span></a></li>
       <li><a href="https://github.com/bitllm-org/bitllm/blob/main/README.zh.md">中文说明</a></li>
     </ul>
-    <p>BitLLM. MIT licensed, one binary, invite-only beta.</p>
   </footer>
 </main>
 
