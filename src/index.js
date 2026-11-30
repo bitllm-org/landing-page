@@ -1,7 +1,8 @@
 // A request that matches a file in public/ never reaches this code: the assets
 // layer answers it, so the headers on those files live in public/_headers. This
 // code answers /network.json, a snapshot of one node's GET /network that a
-// scheduled job in the node repo writes to KV, and anything no file matches.
+// scheduled job in the node repo writes to KV, /ranking.json, which is read
+// from KV the same way, and anything no file matches.
 const REPO = "bitllm-org/bitllm";
 const WORKFLOW = "network-map.yml";
 // A published run takes about a minute. At one cron tick a minute and this
@@ -24,21 +25,27 @@ const EMPTY = JSON.stringify({
   versions: {},
 });
 
+// The ranking: sharers by credits earned. Whoever writes the `ranking` key
+// publishes { updated, rows: [{ name, credits, jobs }] }, with a name only for
+// an account that linked a wallet, and no node ids or addresses. Until
+// something writes it, this is what the page gets, and it hides the section.
+const NO_RANKING = JSON.stringify({ updated: null, rows: [] });
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": "*",
 };
 
-async function network(env) {
+async function snapshot(env, key, empty) {
   let body;
   try {
-    body = (await env.NETWORK.get("network")) ?? EMPTY;
+    body = (await env.NETWORK.get(key)) ?? empty;
   } catch (err) {
-    console.error("network.json: KV read failed:", err);
+    console.error(`${key}.json: KV read failed:`, err);
     // The page treats any status but 2xx as "live data unavailable" and keeps
     // what it already has.
     return new Response(
-      JSON.stringify({ error: "The network snapshot is not available right now." }),
+      JSON.stringify({ error: `The ${key} snapshot is not available right now.` }),
       {
         status: 503,
         headers: { ...JSON_HEADERS, "cache-control": "no-store", "retry-after": "60" },
@@ -55,7 +62,8 @@ async function network(env) {
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/network.json") return network(env);
+    if (pathname === "/network.json") return snapshot(env, "network", EMPTY);
+    if (pathname === "/ranking.json") return snapshot(env, "ranking", NO_RANKING);
     return env.ASSETS.fetch(request);
   },
 

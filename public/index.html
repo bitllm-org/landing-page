@@ -19,11 +19,9 @@
   <header class="site">
     <a class="mark" href="/">BitLLM</a>
     <nav aria-label="Site">
-      <a href="#why">Why</a>
-      <a href="#network">Network</a>
-      <a href="#install">Install</a>
-      <a href="#use">Use it</a>
+      <a href="#use">Use</a>
       <a href="#share">Share</a>
+      <a href="#network">Network</a>
       <a href="/docs/">Docs</a>
       <a href="https://github.com/bitllm-org/bitllm">Source</a>
     </nav>
@@ -31,179 +29,81 @@
 
   <h1>Intelligence,<br>person to person.</h1>
 
-  <section id="why" aria-label="Why">
-    <p>People run open models on their own machines and share them with each other. BitLLM is the thread between them. No company sits in the middle, there is no token, and there is no account to ask for.</p>
-    <p>A model behind one company's API answers on that company's terms: in the countries it serves, on the questions it allows, for as long as it chooses. A model on someone's own machine answers because that person decided to share it. Every machine that joins makes the whole harder to switch off.</p>
-    <p><b>Freedom was never granted. It was shared.</b></p>
-  </section>
+  <p id="why">People run open models on their own machines and share them with each other. BitLLM is the thread between them: no company in the middle, no token, no account to ask for. A model on someone's own machine answers because that person chose to share it, and every machine that joins makes the whole harder to switch off.</p>
+  <p><b>Freedom was never granted. It was shared.</b></p>
 
-  <section id="network" aria-label="The network right now">
-    <div class="cloth">
-      <div class="land"></div>
-      <svg id="map-svg" viewBox="0 0 360 150" role="img" aria-label="Map of the nodes sharing models now, by declared region">
-        <g id="map-threads" aria-hidden="true"></g>
-        <g id="map-dots"></g>
-      </svg>
-    </div>
-    <p class="cap" id="map-note" aria-live="polite">Loading the live map...</p>
-    <p class="cap" id="map-unlocated" hidden></p>
-    <p class="cap"><span id="map-time"></span> Operators declare their own location. Nothing is guessed from an IP. <a href="/docs/#map">How the map is built</a>.</p>
-  </section>
+  <p class="doors">
+    <a href="#use">Use models from the network ↓</a>
+    <a href="#share">Share a model of your own ↓</a>
+  </p>
 
-  <h2 id="install">Install</h2>
+  <h2 id="install">Both start with one line</h2>
   <div class="cmd">
     <pre>curl -fsSL https://bitllm.org/install.sh | sh
 ~/.local/bin/bitllm</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">macOS (Apple silicon) and Linux (x86-64, arm64). On Windows, in PowerShell:</p>
+  <p class="small">macOS and Linux. On Windows, in PowerShell: <code>irm https://bitllm.org/install.ps1 | iex</code>. Setting it up with an AI agent? Give it <a href="/llms.txt">llms.txt</a>.</p>
+
+  <h2 id="use">Use models from the network</h2>
+  <p>Open <code>http://127.0.0.1:7778</code>. Pick a model there and copy the settings into Claude Code, Cline, or any OpenAI client.</p>
   <div class="cmd">
-    <pre>irm https://bitllm.org/install.ps1 | iex
-&amp; "$env:LOCALAPPDATA\bitllm\bitllm.exe"</pre>
+    <pre>Base URL   http://127.0.0.1:7778/v1
+API key    any string</pre>
+  </div>
+  <p class="small">No account is needed to try it. Unless a model is sealed to a TEE, the machine that answers can read your prompt, so do not send secrets.</p>
+
+  <h2 id="share">Share a model of your own</h2>
+  <p>Already running vLLM, SGLang, llama.cpp, Ollama or LM Studio? Point BitLLM at it. Every model it lists is shared, with no port forwarding.</p>
+  <div class="cmd">
+    <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">Or <a href="#source">build from source</a>, or take a binary from <a href="https://github.com/bitllm-org/bitllm/releases/latest">the latest release</a>. Setting it up with an AI agent? Give it <a href="/llms.txt">llms.txt</a>.</p>
-  <p>Then open <code>http://127.0.0.1:7778</code>. The page there lists the models online and gives you the settings for your tools.</p>
+  <p class="small">Every job you serve earns credits. Sharing also makes you a contributor: 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">The checklist for hosting</a>.</p>
 
-  <h2 id="models">Online now</h2>
-  <div class="tbl">
+  <h2 id="network">The network right now</h2>
+  <div class="cloth">
+    <div class="land"></div>
+    <svg id="map-svg" viewBox="0 0 360 150" role="img" aria-label="Map of the nodes sharing models now, by declared region">
+      <g id="map-threads" aria-hidden="true"></g>
+      <g id="map-dots"></g>
+    </svg>
+  </div>
+  <p class="cap" id="map-note" aria-live="polite">Loading the live map...</p>
+  <p class="cap" id="map-unlocated" hidden></p>
+  <p class="cap" id="map-time"></p>
+  <div class="tbl" id="models">
     <table class="live">
       <thead><tr><th>Model</th><th>Free slots</th><th>Who can read your prompt</th></tr></thead>
       <tbody id="map-models"><tr><td colspan="3">Loading...</td></tr></tbody>
     </table>
   </div>
-  <p class="small">On most models the machine that answers reads your prompt, like any API provider, so you are trusting its owner. Do not send secrets. A sealed model is different: your node encrypts each request for a TEE it has verified, and no relay or operator can read it. Your own node says which is which, as <code>privacy</code> in <code>GET /v1/models</code>.</p>
-  <p class="small">Free slots count a node once per model it serves, so a node with two models adds to both rows.</p>
-
   <!-- Sponsor note, 30 November to 7 December 2026. When Phala sends a tracked
        link or a code, replace the two hrefs marked data-phala below. -->
-  <aside class="sponsor" id="phala" aria-label="This week's sponsor">
-    <h3>This week: a sealed model, paid for by Phala</h3>
-    <p>From 30 November 2026, Phala is giving the network a week of compute for <code>phala/deepseek-v4.1-flash-1017-uncensored</code>. It runs inside Phala's TEE, and your node seals every request to it end to end. It needs bitllm v0.6.0 or newer.</p>
-    <p>To use Phala's confidential inference with a key of your own, <a data-phala="buy" href="https://redpill.ai">buy tokens at redpill.ai</a>. <a data-phala="home" href="https://phala.com">Powered by Phala</a>.</p>
-  </aside>
+  <p class="small" id="phala">This week the sealed model is paid for by Phala and needs bitllm v0.6.0 or newer. <a data-phala="home" href="https://phala.com">Powered by Phala</a>. For a key of your own, <a data-phala="buy" href="https://redpill.ai">buy tokens at redpill.ai</a>.</p>
 
-  <h2 id="use">Use it from your tools</h2>
-  <p>Your node speaks the OpenAI and Anthropic APIs on one local port. Pick a model and copy the settings. The API key can be any string.</p>
-  <p><label for="model">Model</label> <select id="model"><option>MODEL</option></select></p>
-  <details open>
-    <summary>Claude Code</summary>
-    <div class="cmd">
-      <pre data-model>export ANTHROPIC_BASE_URL=http://127.0.0.1:7778
-export ANTHROPIC_API_KEY=bitllm
-export ANTHROPIC_MODEL=MODEL
-export ANTHROPIC_DEFAULT_OPUS_MODEL=MODEL
-export ANTHROPIC_DEFAULT_SONNET_MODEL=MODEL
-export ANTHROPIC_DEFAULT_HAIKU_MODEL=MODEL
-export CLAUDE_CODE_SUBAGENT_MODEL=MODEL
-claude</pre>
-      <button class="copy" type="button">Copy</button>
+  <section id="ranking" hidden>
+    <h2>Who has shared the most</h2>
+    <div class="tbl">
+      <table class="rank">
+        <thead><tr><th>#</th><th>Sharer</th><th>Credits earned</th><th>Jobs served</th></tr></thead>
+        <tbody id="rank-rows"></tbody>
+      </table>
     </div>
-  </details>
-  <details>
-    <summary>Cline, Continue, OpenCode, Aider and other OpenAI clients</summary>
-    <div class="cmd">
-      <pre data-model>Base URL:  http://127.0.0.1:7778/v1
-API key:   bitllm  (any value)
-Model:     MODEL</pre>
-      <button class="copy" type="button">Copy</button>
-    </div>
-  </details>
-  <details>
-    <summary>pi</summary>
-    <div class="cmd">
-      <pre data-model>// ~/.pi/agent/models.json, under "providers"
-"bitllm": {
-  "baseUrl": "http://127.0.0.1:7778/v1",
-  "api": "openai-completions",
-  "apiKey": "bitllm",
-  "models": [{ "id": "MODEL" }]
-}</pre>
-      <button class="copy" type="button">Copy</button>
-    </div>
-  </details>
-  <details>
-    <summary>curl</summary>
-    <div class="cmd">
-      <pre data-model>curl http://127.0.0.1:7778/v1/chat/completions \
-  -d '{"model":"MODEL","messages":[{"role":"user","content":"hi"}]}'</pre>
-      <button class="copy" type="button">Copy</button>
-    </div>
-  </details>
-
-  <h2 id="share">Share a model</h2>
-  <p>If you already run vLLM, SGLang, llama.cpp, Ollama or LM Studio, point BitLLM at it. Every model the server lists is shared. No port forwarding.</p>
-  <div class="cmd">
-    <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
-    <button class="copy" type="button">Copy</button>
-  </div>
-  <p class="small">Add <code>--location LAT,LON</code> to put a stitch on the map. Any point in your city is enough: only a cell of about 156 km leaves your machine.</p>
-  <p>A host with inbound TCP and UDP 4001 can also run as a public relay, so that nodes behind NAT can reach each other. It needs no model once the seeds run v0.5.0.</p>
-  <div class="cmd">
-    <pre>bitllm --public --port 4001 \
-  --announce /ip4/203.0.113.11/tcp/4001 \
-  --announce /ip4/203.0.113.11/udp/4001/quic-v1</pre>
-    <button class="copy" type="button">Copy</button>
-  </div>
-  <p class="small"><a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">The checklist for hosting a GPU</a>. <a href="/docs/#serving">Sharing, model names and public relays in the docs</a>.</p>
-
-  <h2 id="access">Who gets served</h2>
-  <p>You need no account to try it. The beta is invite-only in the BitTorrent sense: membership decides who gets a free slot first.</p>
-  <ol class="rules">
-    <li><b>An invite gets you served on any free slot.</b> Uninvited nodes are served only when a server is idle, unless its owner opens it to everyone.</li>
-    <li><b>There is no daily quota by default.</b> A server owner can set one.</li>
-    <li><b>Sharing makes you a contributor:</b> 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.</li>
-  </ol>
-  <p class="small">An invite is a signature: an Ethereum account signs it and nodes gossip it. A root can revoke an account. It and everyone it invited are then served like uninvited nodes.</p>
-
-  <h2 id="how">How a request travels</h2>
-  <p>Your tool calls <code>127.0.0.1:7778</code>. Your node finds a peer that serves the model, through gossip and then a DHT. It connects directly when the routers allow it and through a relay when they do not, and the answer streams back. Both sides sign a receipt for the work. There is no coordinator and no database.</p>
-  <ul id="features">
-    <li><b>Two APIs.</b> OpenAI and Anthropic requests on one local port.</li>
-    <li><b>bitllm top.</b> A live view of your node in the terminal.</li>
-    <li><b>Self-update.</b> Only to a release signed with a key in the binary. It restarts when idle, or at the next start on Windows. <code>--auto-update=false</code> turns it off.</li>
-    <li><b>Credits.</b> Every job you serve earns credits: <code>prompt/4 + completion</code> tokens.</li>
-    <li><b>--audit.</b> Opt-in spot checks on the peers that answer you.</li>
-  </ul>
-  <p class="small"><a href="/docs/">Read the whole architecture</a>.</p>
-
-  <h2 id="limits">What to know before you send anything</h2>
-  <ul>
-    <li><b>The host reads the prompt</b>, except on a sealed model. Do not send secrets.</li>
-    <li><b>Peers can learn your IP address</b>, from a direct connection or from the addresses hole punching sends. Use a VPN if that matters.</li>
-    <li><b>Outside a sealed model, nothing is verified yet.</b> A node can claim a model it does not serve. Audits are opt-in spot checks, not proof of weights. What credits will be worth is not decided yet.</li>
-    <li><b>A host decides whom it serves</b> and can refuse a node that uses it to attack systems it has no permission to test.</li>
-    <li><b>Some things are still central</b>, though none of them sits in the path of a request: one account at the top of the invite tree, releases from one GitHub repository signed with keys built into the binary, the default auditor behind <code>--audit</code>, and the Cloudflare store that feeds the map on this page.</li>
-  </ul>
-
-  <h2 id="source">Open source</h2>
-  <p>MIT licensed, written in Go. Read it, build it, change it.</p>
-  <div class="cmd">
-    <pre>git clone https://github.com/bitllm-org/bitllm.git
-cd bitllm
-go build -o bitllm ./cmd/bitllm
-go test -race ./...</pre>
-    <button class="copy" type="button">Copy</button>
-  </div>
-  <ul class="links">
-    <li><a href="https://github.com/bitllm-org/bitllm">Source on GitHub</a></li>
-    <li><a href="https://github.com/bitllm-org/bitllm/issues">Issues</a></li>
-    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/CONTRIBUTING.md">Contributing</a></li>
-    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/AGENTS.md">AGENTS.md</a></li>
-    <li><a href="https://github.com/bitllm-org/bitllm/blob/main/LICENSE">License</a></li>
-  </ul>
-  <p class="small" id="releases"><a href="https://github.com/bitllm-org/bitllm/releases">All releases</a><span data-version-row hidden>. The latest is <a data-version-link href="https://github.com/bitllm-org/bitllm/releases/latest"></a></span>.</p>
+    <p class="small">One credit is one output token, or four input tokens, served to someone else. Link a wallet in your dashboard to show a name here. <span id="rank-time"></span></p>
+  </section>
 
   <footer class="foot">
     <ul class="links">
-      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/docs/">How it works</a></li>
+      <li><a href="/docs/#access">Who gets served</a></li>
+      <li><a href="/docs/#privacy">Privacy</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
-      <li><a href="https://github.com/bitllm-org/bitllm#readme">README</a></li>
+      <li><a href="https://github.com/bitllm-org/bitllm">Source</a></li>
+      <li><a href="https://github.com/bitllm-org/bitllm/releases/latest">Releases<span data-version-row hidden> (<span data-version></span>)</span></a></li>
       <li><a href="https://github.com/bitllm-org/bitllm/blob/main/README.zh.md">中文说明</a></li>
-      <li><a href="https://github.com/bitllm-org/branding">Brand assets</a></li>
-      <li><a href="https://github.com/bitllm-org/landing-page">This site</a></li>
     </ul>
-    <p>BitLLM. Peer-to-peer inference for open models. One binary, MIT licensed, no coordinator.</p>
+    <p>BitLLM. MIT licensed, one binary, invite-only beta.</p>
   </footer>
 </main>
 
