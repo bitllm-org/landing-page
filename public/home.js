@@ -12,8 +12,12 @@ document.addEventListener("click", e => {
 // sends a request for it only to a server whose TEE it verified, and never in
 // the clear. The prefix is SealedPrefix in internal/protocol of
 // bitllm-org/bitllm. A node adds it on its own gateway and refuses any
-// announce that carries it, so nobody can announce their way into it. The
-// snapshot behind /network.json comes from a node on the latest release.
+// announce that carries it, so no ordinary model can be announced under such
+// a name. The snapshot behind /network.json comes from a node on the latest
+// release. In the snapshot the prefix is still only what a server says about
+// itself: the node that makes the snapshot checks no TEE. Each client checks
+// before every use, and sends nothing to a server that fails. So the page may
+// say "sealed", and must not say "verified".
 const isSealed = id => id.startsWith("tee/");
 
 // Live map and table. Reads /network.json, which the Worker answers from KV.
