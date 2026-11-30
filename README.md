@@ -9,7 +9,7 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 
 | path | what it is |
 |---|---|
-| `public/index.html`, `public/home.js` | the landing page and its script: why, live map, install commands, the models online and who can read a prompt, client settings, access rules. The page reads without the script; the script adds the live data |
+| `public/index.html`, `public/home.js` | the landing page and its script. The page is for two readers, someone who wants to use models and someone who wants to share one: why, one install line, a short section for each, then the live map, the models online with who can read a prompt, and the ranking. Everything else is on the docs page. The page reads without the script; the script adds the live data |
 | `public/docs/index.html` | the architecture page: discovery, connectivity, request path, receipts, audits, privacy |
 | `public/site.css` | the one stylesheet shared by both pages: white, indigo, one column. It no longer follows the dashboard's dark tokens |
 | `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
@@ -18,7 +18,7 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 | `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
 | `public/_headers` | headers on files, including HSTS and the Content-Security-Policy on `/` and `/docs/`; a new script or API origin goes here |
-| `src/index.js` | the Worker: answers `/network.json` from KV, cacheable for a minute. Files in `public/` bypass it |
+| `src/index.js` | the Worker: answers `/network.json` and `/ranking.json` from KV, cacheable for a minute. Files in `public/` bypass it |
 | `wrangler.jsonc` | Worker name, assets directory, KV binding and custom domains |
 | `scripts/check.sh` | the check that runs before every deploy |
 
@@ -36,6 +36,20 @@ its name is in the `SEALED` list in `public/home.js`, which mirrors `teeModels` 
 `internal/node/aci.go` of the node repository: a v0.6.0+ gateway refuses to send those names in the
 clear, whoever announces them. Keep the two lists the same, and never mark a model as sealed by a
 pattern or a prefix.
+
+## Ranking
+
+`GET /ranking.json` is answered from the `ranking` key in the same KV namespace. Nothing writes that
+key yet, so the Worker answers an empty list and the page hides the section. The value a publisher
+writes is:
+
+```json
+{ "updated": "2026-11-30T22:08:00Z", "rows": [{ "name": "Mark", "credits": 320599602, "jobs": 13200 }] }
+```
+
+One row per owner, as a node's `GET /credits` groups them. `name` is the display name of an account
+that linked a wallet, and is left out for a node that has not. The value holds no node ids and no
+addresses. The page shows the first ten rows by credits.
 
 ## Editing
 

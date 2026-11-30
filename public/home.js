@@ -8,32 +8,6 @@ document.addEventListener("click", e => {
   if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(done, select); else select();
 });
 
-// Client settings. Each block in the page is written with MODEL where the
-// name goes, so the page reads the same without this script.
-const picker = document.getElementById("model");
-const blocks = [...document.querySelectorAll("pre[data-model]")].map(pre => ({ pre, text: pre.textContent }));
-function fill() {
-  const m = picker.value || "MODEL";
-  // Only the placeholder, not the MODEL inside ANTHROPIC_MODEL and its kin.
-  for (const b of blocks) b.pre.textContent = b.text.replace(/(^|[^A-Z_])MODEL(?![A-Z_])/g, (_, before) => before + m);
-}
-picker.addEventListener("change", fill);
-
-// Anyone can announce any model name, and these end up in commands people
-// paste. Offer only names that are safe in a shell, and only a few of them.
-const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._\/:+@-]{0,127}$/;
-const MAX_PICKS = 8;
-function offer(models) {
-  const names = models.map(m => m.id).filter(id => SAFE_NAME.test(id)).slice(0, MAX_PICKS);
-  if (!names.length) names.push("MODEL");
-  const current = [...picker.options].map(o => o.value);
-  if (names.join("\n") === current.join("\n")) return;
-  const keep = picker.value;
-  picker.replaceChildren(...names.map(id => new Option(id, id)));
-  if (names.includes(keep)) picker.value = keep;
-  fill();
-}
-
 // The models a node seals to a TEE before it sends anything. This is the
 // teeModels list in internal/node/aci.go of bitllm-org/bitllm: a v0.6.0+
 // gateway refuses to send these in the clear, whoever announces the name. A
@@ -184,13 +158,12 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
       data = d;
       freshness();
       if (!picked) note.textContent = summary();
-      draw(); unlocated(); table(); offer(d.models);
+      draw(); unlocated(); table();
     } catch (e) {
       if (!data) {
         note.textContent = "Live data is not available right now. Every node still answers GET /network locally.";
         when.textContent = "";
         message("Live data is not available right now.");
-        offer([]);
       } else {
         // Keep the map, but the snapshot keeps ageing while reads fail.
         freshness();
@@ -202,6 +175,43 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
 })();
 
+// The ranking. /ranking.json is a list of sharers by credits earned, with a
+// display name only for those who linked a wallet, and no node ids or
+// addresses. Until a node publishes it the list is empty and the section
+// stays hidden.
+(() => {
+  const section = document.getElementById("ranking"), rows = document.getElementById("rank-rows");
+  const when = document.getElementById("rank-time");
+  const MAX_ROWS = 10, MAX_NAME = 40;
+  const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " B" : n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : Math.round(n).toLocaleString("en-US");
+  async function load() {
+    try {
+      const r = await fetch("/ranking.json", { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      const list = (Array.isArray(d.rows) ? d.rows : []).filter(x => x && Number.isFinite(x.credits) && x.credits > 0)
+        .sort((a, b) => b.credits - a.credits).slice(0, MAX_ROWS);
+      if (!list.length) { section.hidden = true; return; }
+      rows.replaceChildren(...list.map((x, i) => {
+        const tr = document.createElement("tr");
+        tr.insertCell().textContent = i + 1;
+        const who = tr.insertCell(), name = typeof x.name === "string" ? x.name.trim().slice(0, MAX_NAME) : "";
+        who.textContent = name || "Unnamed node";
+        if (!name) who.className = "anon";
+        const c = tr.insertCell(); c.className = "n"; c.textContent = compact(x.credits);
+        const j = tr.insertCell(); j.className = "n"; j.textContent = Number.isFinite(x.jobs) ? x.jobs.toLocaleString("en-US") : "";
+        return tr;
+      }));
+      const t = d.updated ? new Date(d.updated) : null;
+      when.textContent = t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC." : "";
+      section.hidden = false;
+    } catch (e) {
+      // Keep what is on the page; an empty section stays hidden.
+    }
+  }
+  load(); setInterval(load, 10 * 60000);
+})();
+
 // The latest release, from GitHub. On any failure the version stays hidden
 // and the links still work, so nothing hard-coded goes stale.
 (() => {
@@ -209,7 +219,7 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
   function render(releases) {
     const latest = releases.find(r => !r.prerelease && !r.draft && r.tag_name);
     if (!latest) return;
-    for (const e of document.querySelectorAll("[data-version-link]")) { e.textContent = latest.tag_name; e.href = latest.html_url; }
+    for (const e of document.querySelectorAll("[data-version]")) e.textContent = latest.tag_name;
     for (const e of document.querySelectorAll("[data-version-row]")) e.hidden = false;
   }
   let cached = null;
