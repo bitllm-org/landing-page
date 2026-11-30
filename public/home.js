@@ -111,6 +111,33 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
       t.textContent = count(k.nodes, "node", "nodes");
       dots.append(g, t);
     }
+    // Nodes with no declared location are online too. They get a stitch each,
+    // in the empty ocean at the lower left, under a label that says why they
+    // are there. The row is as wide as the water allows, and shows twelve at most.
+    const n = data.unlocated || 0;
+    if (n) {
+      const text = count(n, "node has", "nodes have") + " not declared a location, so " + (n === 1 ? "it is" : "they are") +
+        " shown here and not placed on the map.";
+      const h = 4.5 / u, step = 15 / u, x0 = 14, shown = Math.min(n, 12);
+      const perRow = Math.max(1, Math.min(shown, Math.floor((84 - x0) / step)));
+      const rowsN = Math.ceil(shown / perRow);
+      // The label sits near the bottom edge, and the rows stack upwards from it.
+      const labelY = 142, y0 = labelY - 11 / u - h - (rowsN - 1) * step;
+      let d = "";
+      for (let i = 0; i < shown; i++) {
+        const x = x0 + h + (i % perRow) * step, y = y0 + Math.floor(i / perRow) * step;
+        d += `M${x - h} ${y - h} ${x + h} ${y + h}M${x + h} ${y - h} ${x - h} ${y + h}`;
+      }
+      const g = el("g", { class: "s", tabindex: 0, role: "button", "aria-label": text });
+      g.append(
+        el("rect", { class: "hit", x: x0 - 6 / u, y: y0 - h - 6 / u, width: perRow * step + 6 / u, height: rowsN * step + 6 / u }),
+        el("path", { class: "x", d }),
+      );
+      pickable(g, "unlocated", text);
+      const t = el("text", { x: x0, y: labelY, "font-size": fs, "stroke-width": 4 / u, "dominant-baseline": "central" });
+      t.textContent = (n > shown ? n + " nodes, " : "") + "no location";
+      dots.append(g, t);
+    }
     if (picked && !dots.querySelector(".on")) { picked = null; note.textContent = summary(); }
   }
 
@@ -118,10 +145,7 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
     const n = data.unlocated || 0;
     unloc.hidden = !n;
     if (!n) return;
-    const x = document.createElement("span");
-    x.className = "x"; x.setAttribute("aria-hidden", "true");
-    x.textContent = "✕".repeat(Math.min(n, 12));
-    unloc.replaceChildren(x, " " + n + " more " + (n === 1 ? "has" : "have") + " not declared a location.");
+    unloc.textContent = n + (n === 1 ? " has" : " have") + " not declared a location.";
   }
 
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
