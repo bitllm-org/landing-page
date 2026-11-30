@@ -80,7 +80,6 @@ pre code { font-size: inherit; overflow-wrap: normal; }
 /* No font-size here: the script sizes labels for the screen, in map units. */
 .cloth text { fill: var(--ink); stroke: var(--paper); paint-order: stroke; stroke-linejoin: round; font-family: var(--text); font-weight: 600; pointer-events: none; }
 .cap { margin: 0 0 .35rem; font-size: .88rem; color: var(--soft); }
-.cap .x { color: var(--red); font-weight: 700; letter-spacing: .15em; }
 
 /* Tables */
 .tbl { margin: 0 0 .8rem; overflow-x: auto; }
