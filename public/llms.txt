@@ -6,7 +6,7 @@ This file is written for AI agents setting BitLLM up on behalf of a user. Follow
 
 ## Before you start: tell the user
 
-- The machine that serves a request reads the prompt in plain text. Do not send secrets, credentials or private data through the network. The one exception is a model that `/v1/models` lists with `"privacy": "tee-e2ee"`: a v0.6.0+ node encrypts those requests for a TEE it has verified, and no relay or operator can read them. Every other model says `"operator-trusted"`.
+- The machine that serves a request reads the prompt in plain text. Do not send secrets, credentials or private data through the network. The one exception is a model that `/v1/models` lists with `"privacy": "tee-e2ee"`: a v0.6.0+ node encrypts the text of those messages and of the answer for a TEE it has verified, and no relay or operator can read that text. Tool definitions and the names and arguments of tool calls are not encrypted, so when an agent uses such a model, the node in front of the TEE can still read the commands the agent runs and what it writes to files. Every other model says `"operator-trusted"`.
 - Peers can learn the user's IP address, from a direct connection or from the listen addresses a node sends when hole punching. If that matters to the user, run BitLLM behind a VPN.
 - The node binds the p2p port on all network interfaces. UPnP (asks the router to forward that port) and mDNS (looks for peers on the local network) are on by default. `--upnp=false`, `--mdns=false` and `--ipv6=false` turn these off.
 - The network is not for attacking systems the user has no permission to test, or for harming people. A host can refuse any node, and may record the node id and address behind each receipt it countersigns (never the prompt).

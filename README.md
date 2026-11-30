@@ -35,7 +35,8 @@ The snapshot does not say who can read a prompt. The page marks a model as seale
 its name is in the `SEALED` list in `public/home.js`, which mirrors `teeModels` in
 `internal/node/aci.go` of the node repository: a v0.6.0+ gateway refuses to send those names in the
 clear, whoever announces them. Keep the two lists the same, and never mark a model as sealed by a
-pattern or a prefix.
+pattern or a prefix. Sealing covers message text and the answer, not tool definitions or tool calls
+(`SealChat` in `internal/aci/e2ee.go`), and the page says so wherever it says sealed.
 
 ## Ranking
 
