@@ -6,7 +6,7 @@ This file is written for AI agents setting BitLLM up on behalf of a user. Follow
 
 ## Before you start: tell the user
 
-- The machine that serves a request reads the prompt in plain text. Do not send secrets, credentials or private data through the network.
+- The machine that serves a request reads the prompt in plain text. Do not send secrets, credentials or private data through the network. The one exception is a model that `/v1/models` lists with `"privacy": "tee-e2ee"`: a v0.6.0+ node encrypts those requests for a TEE it has verified, and no relay or operator can read them. Every other model says `"operator-trusted"`.
 - Peers can learn the user's IP address, from a direct connection or from the listen addresses a node sends when hole punching. If that matters to the user, run BitLLM behind a VPN.
 - The node binds the p2p port on all network interfaces. UPnP (asks the router to forward that port) and mDNS (looks for peers on the local network) are on by default. `--upnp=false`, `--mdns=false` and `--ipv6=false` turn these off.
 - The network is not for attacking systems the user has no permission to test, or for harming people. A host can refuse any node, and may record the node id and address behind each receipt it countersigns (never the prompt).
@@ -52,7 +52,7 @@ Find the models online. Peers announce every 10 seconds, so allow up to 30 secon
 curl -s http://127.0.0.1:7778/v1/models
 ```
 
-Each entry has an `id` (the model name to use) and `nodes` (how many peers serve it). An empty list means no peer serves anything yet; wait and retry, do not invent a model name.
+Each entry has an `id` (the model name to use), `nodes` (how many peers serve it) and `privacy` (who can read a request: `operator-trusted` or `tee-e2ee`). An empty list means no peer serves anything yet; wait and retry, do not invent a model name.
 
 Check with one request (replace MODEL with an `id` from the list):
 
@@ -102,9 +102,9 @@ The table below lists reference names the beta has used. It is a convenience, no
 
 | network name | weights |
 |---|---|
-| `deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash, 1017 release, official weights |
-| `deepseek-v4.1-flash-1017-heretic` | the same model with refusals removed |
-| `Hygaard/Inkling-2-Small-oQe-3.07bpw-MLX` | Inkling 2 Small (Thinking Machines Lab), Hygaard's oQe 3.07-bit MLX quant on Apple silicon; reasoning model, accepts images, 128K context |
+| `deepseek-v4.1-flash-1017-heretic` | DeepSeek V4.1 Flash, 1017 release, with refusals removed |
+| `phala/deepseek-v4.1-flash-1017-uncensored` | DeepSeek V4.1 Flash, 1017 release, served from Phala's TEE; requests are sealed end to end (`"privacy": "tee-e2ee"`), and the client needs v0.6.0 or newer |
+| `junmo-k/GLM-5.3-Flash-FP4-Local-Piecrust-Abliterated-MLX` | GLM 5.3 Flash, junmo-k's FP4 MLX build with refusals removed, on Apple silicon |
 
 Names are `<model>[-<quant>][-<source>]`; the model part keeps the Hub id's case and slashes. One network name must mean one set of weights. If the server's id already is the right network name, do not pass `--model` at all.
 

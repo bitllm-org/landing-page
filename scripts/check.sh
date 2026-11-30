@@ -56,25 +56,6 @@ if grep -n '—' public/index.html public/home.js public/docs/index.html public/
   exit 1
 fi
 
-# The site follows the dashboard's tokens. A difference is a warning, because
-# the two repositories merge separately; silent drift is what this catches.
-python3 - <<'TOKENS' || true
-import pathlib, re, urllib.request
-
-URL = "https://raw.githubusercontent.com/bitllm-org/bitllm/main/internal/assets/ui.html"
-def tokens(text):
-    return dict(re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", re.search(r":root\s*{(.*?)}", text, re.S).group(1)))
-try:
-    theirs = tokens(urllib.request.urlopen(URL, timeout=10).read().decode("utf-8"))
-except Exception as e:
-    print(f"check: could not read the dashboard tokens ({e}); skipping the comparison")
-    raise SystemExit
-ours = tokens(pathlib.Path("public/site.css").read_text(encoding="utf-8"))
-for name in sorted(theirs.keys() | ours.keys()):
-    if theirs.get(name) != ours.get(name):
-        print(f"::warning::{name} differs from the dashboard: site {ours.get(name)}, dashboard {theirs.get(name)}")
-TOKENS
-
 [ "$(grep -c '^  Content-Security-Policy: ' public/_headers)" = 2 ] || {
   echo "check: public/_headers must set a Content-Security-Policy on / and /docs/" >&2
   exit 1
