@@ -121,7 +121,7 @@ const SEALED = new Set(["phala/deepseek-v4.1-flash-1017-uncensored"]);
     const x = document.createElement("span");
     x.className = "x"; x.setAttribute("aria-hidden", "true");
     x.textContent = "✕".repeat(Math.min(n, 12));
-    unloc.replaceChildren(x, " " + count(n, "node has", "nodes have") + " not declared a location, so " + (n === 1 ? "it is" : "they are") + " not on the map.");
+    unloc.replaceChildren(x, " " + n + " more " + (n === 1 ? "has" : "have") + " not declared a location.");
   }
 
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";

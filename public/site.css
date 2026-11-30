@@ -93,9 +93,6 @@ th:last-child, td:last-child { padding-right: 0; }
 #map-models .n { white-space: nowrap; }
 #map-models .sealed td:last-child { color: var(--red); font-weight: 600; }
 
-/* The two ways in, right under the headline. */
-.doors { display: flex; flex-wrap: wrap; gap: .5rem 2.2rem; margin: 1.6rem 0 0; font: 600 1.15rem/1.3 var(--head); }
-
 /* The ranking */
 .rank td:first-child, .rank th:first-child { width: 2.2rem; color: var(--soft); }
 .rank .n, .rank th:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
