@@ -31,11 +31,17 @@ addresses. If the key is empty the page shows an empty network instead of failin
 Worker answers 503 with a JSON error and the page says live data is unavailable. The page marks a
 snapshot stale after 15 minutes.
 
-The snapshot does not say who can read a prompt. The page marks a model as sealed to a TEE only if
-its name is in the `SEALED` list in `public/home.js`, which mirrors `teeModels` in
-`internal/node/aci.go` of the node repository: a v0.6.0+ gateway refuses to send those names in the
-clear, whoever announces them. Keep the two lists the same, and never mark a model as sealed by a
-pattern or a prefix. Sealing covers message text and the answer, not tool definitions or tool calls
+The page marks a model as sealed to a TEE when its name starts with `tee/`. That is `SealedPrefix`
+in `internal/protocol` of the node repository: from v0.7.0 a node adds the prefix on its own gateway
+for models whose servers announce them as sealed, sends a request for such a name only to a server
+whose TEE it verified, and refuses any announce that carries the prefix. A snapshot written
+by a node older than v0.7.0 would pass through whatever name a peer announced, so the publisher has
+to be a node on the latest release.
+
+In the snapshot the prefix is a claim. The node that makes the snapshot checks no TEE, and any
+v0.7.0 node can say that it serves a model sealed. The check is each client's, before every use, and
+a server that fails it is sent nothing. So a false claim can appear on the map but cannot draw a
+prompt. The page says "sealed" for these models and must not say "verified". Sealing covers message text and the answer, not tool definitions or tool calls
 (`SealChat` in `internal/aci/e2ee.go`), and the page says so wherever it says sealed.
 
 ## Ranking
