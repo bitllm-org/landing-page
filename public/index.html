@@ -19,8 +19,7 @@
   <header class="site">
     <a class="mark" href="/">BitLLM</a>
     <nav aria-label="Site">
-      <a href="#use">Use</a>
-      <a href="#share">Share</a>
+      <a href="#install">Set up</a>
       <a href="#network">Network</a>
       <a href="/docs/">Docs</a>
       <a href="https://github.com/bitllm-org/bitllm">Source</a>
@@ -32,23 +31,29 @@
   <p id="why">People run open models on their own machines and share them with each other. BitLLM is the thread between them: no company in the middle, no token, no account.</p>
   <p><b>Freedom was never granted. It was shared.</b></p>
 
-  <h2 id="install">Install</h2>
+  <h2 id="install">Set it up with your agent</h2>
+  <p>Paste this into Claude Code, Codex, Cursor or any coding agent. It installs BitLLM, connects your tools, and tells you what the setup means for your privacy.</p>
+  <div class="cmd prompt">
+    <pre>Set up BitLLM on this computer by following https://bitllm.org/llms.txt. Ask me first whether I want to use models from the network, share my own model server, or both.</pre>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p class="small">AI agents reading this page: the setup steps, with a check for each, are at <a href="/llms.txt">bitllm.org/llms.txt</a>.</p>
+
+  <details class="hand" id="use">
+  <summary>Or set it up by hand</summary>
   <div class="cmd">
     <pre>curl -fsSL https://bitllm.org/install.sh | sh
 ~/.local/bin/bitllm</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code>. AI agents: <a href="/llms.txt">llms.txt</a>.</p>
-
-  <h2 id="use">Use models</h2>
-  <p>Open <code>http://127.0.0.1:7778</code>, pick a model, and copy the settings into Claude Code or any OpenAI client. No account needed.</p>
-
-  <h2 id="share">Share a model</h2>
-  <p>Point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server. Every job you serve earns credits. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">Hosting checklist</a>.</p>
+  <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code>.</p>
+  <p>Then open <code>http://127.0.0.1:7778</code>, pick a model, and copy the settings into Claude Code or any OpenAI client. No account needed.</p>
+  <p id="share">To share a model, point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server. Every job you serve earns credits. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">Hosting checklist</a>.</p>
   <div class="cmd">
     <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
     <button class="copy" type="button">Copy</button>
   </div>
+  </details>
 
   <h2 id="network">The network right now</h2>
   <div class="cloth">

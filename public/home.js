@@ -265,3 +265,14 @@ const isSealed = id => id.startsWith("tee/");
     })
     .catch(() => {});
 })();
+
+// A link to #use or #share opens the folded manual steps.
+(() => {
+  const open = () => {
+    const t = location.hash && document.getElementById(location.hash.slice(1));
+    const d = t && t.closest("details");
+    if (d) { d.open = true; t.scrollIntoView(); }
+  };
+  addEventListener("hashchange", open);
+  open();
+})();
