@@ -138,3 +138,9 @@ th:last-child, td:last-child { padding-right: 0; }
 
 /* The agent prompt is prose, so it wraps instead of scrolling. */
 .prompt pre { white-space: pre-wrap; font-family: var(--text); font-size: .95rem; line-height: 1.55; }
+
+/* The manual steps fold away so the agent prompt is the one thing to do. */
+.hand { margin: 1.6rem 0 0; }
+.hand summary { cursor: pointer; font: 600 1rem/1.3 var(--head); color: var(--soft); scroll-margin-top: 1rem; }
+.hand summary:hover { color: var(--red); }
+.hand[open] summary { margin-bottom: .8rem; color: var(--ink); }

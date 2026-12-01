@@ -39,7 +39,8 @@
   </div>
   <p class="small">AI agents reading this page: the setup steps, with a check for each, are at <a href="/llms.txt">bitllm.org/llms.txt</a>.</p>
 
-  <h2 id="use">Or by hand</h2>
+  <details class="hand" id="use">
+  <summary>Or set it up by hand</summary>
   <div class="cmd">
     <pre>curl -fsSL https://bitllm.org/install.sh | sh
 ~/.local/bin/bitllm</pre>
@@ -52,6 +53,7 @@
     <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
     <button class="copy" type="button">Copy</button>
   </div>
+  </details>
 
   <h2 id="network">The network right now</h2>
   <div class="cloth">
