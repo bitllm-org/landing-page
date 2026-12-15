@@ -35,7 +35,8 @@ Check: `~/.local/bin/bitllm --version` prints v0.8.16 or newer. If it is older, 
 
 ```sh
 nohup ~/.local/bin/bitllm > ~/.bitllm.log 2>&1 &
-for i in $(seq 30); do curl -sf http://127.0.0.1:7778/status > /dev/null && break; sleep 1; done
+# Wait until it has been up for 30 seconds, the time it needs to hear of every model.
+for i in $(seq 60); do curl -s http://127.0.0.1:7778/status | grep -qE '"uptime":([3-9][0-9]|[0-9]{3,})' && echo ready && break; sleep 1; done
 ```
 
 Windows (PowerShell):
@@ -43,9 +44,10 @@ Windows (PowerShell):
 ```powershell
 Start-Process -WindowStyle Hidden "$env:LOCALAPPDATA\bitllm\bitllm.exe"
 while (-not (Test-NetConnection 127.0.0.1 -Port 7778 -InformationLevel Quiet)) { Start-Sleep 1 }
+Start-Sleep 30
 ```
 
-Check: `curl -s http://127.0.0.1:7778/status` answers. It can take 30 seconds more until the node has heard of every model.
+Check: it prints `ready` (Windows: `curl.exe -s http://127.0.0.1:7778/status` answers). If not, read `~/.bitllm.log`.
 
 ## Step 3: pick a model that works
 
@@ -177,7 +179,7 @@ Say this, in the user's language and in a few lines:
 - that the host can read prompts, so no secrets
 - that hosts come and go: when a model stops answering, `bitllm models --test` shows what works now, and you can switch the name
 - the dashboard: http://127.0.0.1:7778
-- how to undo it: stop the node, then delete `~/.local/bin/bitllm`, `~/.local/bin/claude-bitllm`, `~/.bitllm` and the service from step 5
+- how to undo it: stop the node, then delete `~/.local/bin/bitllm`, `~/.local/bin/claude-bitllm`, `~/.bitllm`, `~/.bitllm.log` and the service from step 5
 
 ## More
 
