@@ -2,6 +2,8 @@
 // reaches this code: the assets layer answers it, so the headers on those files
 // live in public/_headers. What is left here is the cron, which keeps the live
 // snapshots in R2 fresh, and the 404 for anything no file matches.
+import { withProbes } from "./probes.js";
+
 const REPO = "bitllm-org/bitllm";
 const WORKFLOW = "network-map.yml";
 // A published run takes about a minute. At one cron tick a minute and this
@@ -105,7 +107,12 @@ async function mirror(env, key, empty) {
     const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     const have = await env.DATA.head(`${key}.json`);
     if (have?.customMetadata?.sha256 === sum) return;
-    await env.DATA.put(`${key}.json`, raw, {
+    let body = raw;
+    if (have && key === "network") {
+      body = withProbes(raw, await (await env.DATA.get(`${key}.json`))?.text());
+      if (!body) return;
+    }
+    await env.DATA.put(`${key}.json`, body, {
       httpMetadata: { contentType: "application/json", cacheControl: "public, max-age=60" },
       customMetadata: { sha256: sum },
     });
