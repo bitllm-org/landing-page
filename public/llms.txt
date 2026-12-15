@@ -64,7 +64,7 @@ It sends each model one short request and takes up to two minutes, so allow that
 
 ## Step 4: connect the user's tools
 
-The API key can be any text. Replace MODEL with the name you chose.
+The API key can be any text. Replace MODEL with the name you chose, and CONTEXT with its context length in tokens, which `bitllm models --test` shows. If it shows none, use 128000.
 
 **Claude Code.** Do not set these variables in the user's shell profile or in `~/.claude/settings.json`: that would replace the Claude they already use. Make a second command instead:
 
@@ -73,6 +73,8 @@ cat > ~/.local/bin/claude-bitllm <<'SH'
 #!/bin/sh
 # Claude Code on a BitLLM model. The normal `claude` command is not changed.
 M='MODEL'
+# Claude Code does not know this model and would assume a million tokens.
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=CONTEXT
 export ANTHROPIC_BASE_URL=http://127.0.0.1:7778 ANTHROPIC_AUTH_TOKEN=bitllm ANTHROPIC_API_KEY=
 export ANTHROPIC_MODEL="$M" ANTHROPIC_DEFAULT_OPUS_MODEL="$M" ANTHROPIC_DEFAULT_SONNET_MODEL="$M"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="$M" CLAUDE_CODE_SUBAGENT_MODEL="$M"
@@ -87,6 +89,7 @@ Windows: save the same as `claude-bitllm.cmd` in `%LOCALAPPDATA%\bitllm`:
 @echo off
 setlocal
 set "M=MODEL"
+set "CLAUDE_CODE_MAX_CONTEXT_TOKENS=CONTEXT"
 set "ANTHROPIC_BASE_URL=http://127.0.0.1:7778"
 set "ANTHROPIC_AUTH_TOKEN=bitllm"
 set "ANTHROPIC_API_KEY="
@@ -100,7 +103,7 @@ claude %*
 
 Check: `~/.local/bin/claude-bitllm -p "Reply with: ok"` answers.
 
-**OpenAI-compatible tools** (Cline, Continue, Aider, OpenCode, the openai SDKs): add a new provider next to the ones the user has, with base URL `http://127.0.0.1:7778/v1`, API key `bitllm`, model `MODEL`. If the tool asks for a context length, use `context_length` from `curl -s http://127.0.0.1:7778/v1/models`. If the list does not give one, ask the user or leave the tool's default.
+**OpenAI-compatible tools** (Cline, Continue, Aider, OpenCode, the openai SDKs): add a new provider next to the ones the user has, with base URL `http://127.0.0.1:7778/v1`, API key `bitllm`, model `MODEL`. If the tool asks for a context length, give it the same number.
 
 Check with one request:
 
