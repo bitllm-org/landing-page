@@ -86,11 +86,12 @@ pre code { font-size: inherit; overflow-wrap: normal; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th { padding: .3rem .7rem .3rem 0; border-bottom: 2px solid var(--ink); text-align: left; font-weight: 600; vertical-align: bottom; }
 .live th { white-space: nowrap; }
-td { padding: .45rem .7rem .45rem 0; border-bottom: 2px dashed var(--stitch); vertical-align: top; }
+td { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--stitch); vertical-align: top; }
 th:last-child, td:last-child { padding-right: 0; }
-#map-models td:first-child { font: .76rem/1.9 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
-#map-models .n { white-space: nowrap; }
-#map-models .sealed td:last-child { color: var(--red); font-weight: 600; }
+#map-models td { vertical-align: baseline; }
+#map-models td:first-child { font: .84rem/1.7 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+.live th:last-child, #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#map-models .sealed { margin-left: .4rem; color: var(--red); font: 600 .8rem var(--text); }
 
 /* The ranking */
 .rank td:first-child, .rank th:first-child { width: 2.2rem; color: var(--soft); }
@@ -123,17 +124,12 @@ th:last-child, td:last-child { padding-right: 0; }
   body { font-size: 16.5px; }
   h1 { margin-top: 2rem; }
   .doc h1 { font-size: 2.1rem; }
+  /* Keeps the name and the four links on one line at 375 px. */
+  .site, .site nav { column-gap: .9rem; }
   /* On a phone the copy button sits under the command, not over it. */
   .cmd pre { padding-right: 1rem; }
   .copy { position: static; display: block; margin: .15rem 0 0 auto; padding: .2rem 0; }
   .land { -webkit-mask-size: 5px 5px, 100% 100%; mask-size: 5px 5px, 100% 100%; }
-  /* The model table becomes a list: the name on one line, the rest under it. */
-  #map-models, #map-models tr, #map-models td:first-child { display: block; }
-  .live thead { display: none; }
-  #map-models tr { padding: .45rem 0; border-bottom: 2px dashed var(--stitch); }
-  #map-models td { display: inline; padding: 0; border: 0; }
-  #map-models td.n::after { content: " free · "; }
-  #map-models td[colspan]::after { content: none; }
 }
 
 /* The agent prompt is prose, so it wraps instead of scrolling. */

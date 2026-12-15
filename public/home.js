@@ -40,7 +40,6 @@ const isSealed = id => id.startsWith("tee/");
   const svg = document.getElementById("map-svg"), dots = document.getElementById("map-dots");
   const threads = document.getElementById("map-threads");
   const note = document.getElementById("map-note"), when = document.getElementById("map-time");
-  const unloc = document.getElementById("map-unlocated");
   const tbody = document.getElementById("map-models");
   const NS = "http://www.w3.org/2000/svg";
   let data = null, picked = null, seen = 0;
@@ -127,7 +126,8 @@ const isSealed = id => id.startsWith("tee/");
       // The label sits to the right, or to the left near the right edge.
       const left = k.x > 300;
       const t = el("text", { x: left ? k.x - h - 5 / u : k.x + h + 5 / u, y: k.y, "font-size": fs, "stroke-width": 4 / u, "text-anchor": left ? "end" : "start", "dominant-baseline": "central" });
-      t.textContent = count(k.nodes, "node", "nodes");
+      // On a phone two places can be closer than the word is wide.
+      t.textContent = u < 1.4 ? k.nodes : count(k.nodes, "node", "nodes");
       dots.append(g, t);
     }
     // Nodes with no declared location are online too. They get a stitch each,
@@ -154,34 +154,31 @@ const isSealed = id => id.startsWith("tee/");
       );
       pickable(g, "unlocated", text);
       const t = el("text", { x: x0, y: labelY, "font-size": fs, "stroke-width": 4 / u, "dominant-baseline": "central" });
-      t.textContent = (n > shown ? n + " nodes, " : "") + "no location";
+      t.textContent = n + " with no location";
       dots.append(g, t);
     }
     if (picked && !dots.querySelector(".on")) { picked = null; note.textContent = summary(); }
   }
 
-  function unlocated() {
-    const n = data.unlocated || 0;
-    unloc.hidden = !n;
-    if (!n) return;
-    unloc.textContent = n + (n === 1 ? " has" : " have") + " not declared a location.";
-  }
-
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 3; td.textContent = text;
+    td.colSpan = 2; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
   function table() {
     if (!data.models.length) { message(emptyText()); return; }
     tbody.replaceChildren(...data.models.map(m => {
-      const tr = document.createElement("tr"), sealed = isSealed(m.id);
-      if (sealed) tr.className = "sealed";
+      const tr = document.createElement("tr");
       const name = tr.insertCell(); name.textContent = m.id;
+      // Only the exception is marked. What sealing covers is on the docs page.
+      if (isSealed(m.id)) {
+        const a = document.createElement("a");
+        a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
+        name.append(" ", a);
+      }
       const free = tr.insertCell(); free.className = "n"; free.textContent = m.free + " of " + m.max;
-      tr.insertCell().textContent = sealed ? "Sealed to a TEE, except tool calls" : "The host can read it";
       return tr;
     }));
   }
@@ -201,7 +198,7 @@ const isSealed = id => id.startsWith("tee/");
       data = d; seen = Date.now();
       freshness();
       if (!picked) note.textContent = summary();
-      draw(); unlocated(); table();
+      draw(); table();
     } catch (e) {
       if (!data) {
         note.textContent = "Live data is not available right now. Every node still answers GET /network locally.";

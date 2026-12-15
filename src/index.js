@@ -78,7 +78,7 @@ export default {
     // Cloudflare's cache answers them: no Worker request per reader, so a
     // traffic spike cannot use up the Worker's daily requests and blank the
     // map. Copy each KV key there when it changed.
-    if (env.DATA) ctx.waitUntil(Promise.all([mirror(env, "network"), mirror(env, "ranking")]));
+    if (env.DATA) ctx.waitUntil(Promise.all([mirror(env, "network"), mirror(env, "ranking", NO_RANKING)]));
     // The snapshot itself shows whether the loop works. Only write the probe
     // key when dispatch fails, avoiding 96 extra KV writes/day on healthy ticks.
     if (outcome.startsWith("failed ")) {
@@ -137,10 +137,12 @@ async function dispatchIfStale(env) {
 
 // mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
 // The KV value's hash is kept on the object, so an unchanged snapshot costs
-// one KV read and one R2 head a minute, and no write.
-async function mirror(env, key) {
+// one KV read and one R2 head a minute, and no write. `empty` stands in for a
+// key nothing has written: without an object in R2 every reader would fall back
+// to the Worker and use up its daily requests.
+async function mirror(env, key, empty) {
   try {
-    const raw = await env.NETWORK.get(key);
+    const raw = (await env.NETWORK.get(key)) ?? empty;
     if (!raw) return;
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
     const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
