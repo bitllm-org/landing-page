@@ -106,12 +106,7 @@ curl -s http://127.0.0.1:PORT/v1/models
 
 Map that local id to a network name. A public model uses its **exact Hugging Face repo id**, slash and case as published, so independent hosts serving the same repo match and can replace each other. A quant or fine-tune uses the repo id of the actual weights (for example `Hygaard/Inkling-2-Small-oQe-3.07bpw-MLX`), or the base id plus a suffix when the weights have no repo of their own. A private or brand-new model can use any stable name; nothing needs to be registered first.
 
-The table below lists reference names the beta has used. It is a convenience, not a gate.
-
-| network name | weights |
-|---|---|
-| `deepseek-v4.1-flash-1017-heretic` | DeepSeek V4.1 Flash, 1017 release, with refusals removed |
-| `junmo-k/GLM-5.3-Flash-FP4-Local-Piecrust-Abliterated-MLX` | GLM 5.3 Flash, junmo-k's FP4 MLX build with refusals removed, on Apple silicon |
+Which models the network serves changes by the hour as hosts join and leave, so this file does not list them. The live list is `curl -s http://127.0.0.1:7778/v1/models` on any node, or https://bitllm.org/network.json (refreshed every few minutes), which the map on https://bitllm.org shows. Pick a network name that already exists there when your weights match it.
 
 Names are `<model>[-<quant>][-<source>]`; the model part keeps the Hub id's case and slashes. One network name must mean one set of weights. If the server's id already is the right network name, do not pass `--model` at all.
 
