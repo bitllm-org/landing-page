@@ -32,12 +32,12 @@
   <p><b>Freedom was never granted. It was shared.</b></p>
 
   <h2 id="install">Set it up with your agent</h2>
-  <p>Paste this into Claude Code, Codex, Cursor or any coding agent. It installs BitLLM, connects your tools, and tells you what the setup means for your privacy.</p>
+  <p>Paste this into Claude Code, Codex, Cursor or any coding agent. It installs BitLLM and connects your tools.</p>
   <div class="cmd prompt">
     <pre>Set up BitLLM on this computer by following https://bitllm.org/llms.txt. Ask me first whether I want to use models from the network, share my own model server, or both.</pre>
     <button class="copy" type="button">Copy</button>
   </div>
-  <p class="small">AI agents reading this page: the setup steps, with a check for each, are at <a href="/llms.txt">bitllm.org/llms.txt</a>.</p>
+  <p class="small">AI agents: the setup steps are at <a href="/llms.txt">bitllm.org/llms.txt</a>.</p>
 
   <details class="hand" id="use">
   <summary>Or set it up by hand</summary>
@@ -47,7 +47,7 @@
     <button class="copy" type="button">Copy</button>
   </div>
   <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code>.</p>
-  <p>Then open <code>http://127.0.0.1:7778</code>, pick a model, and copy the settings into Claude Code or any OpenAI client. No account needed.</p>
+  <p>Then open <code>http://127.0.0.1:7778</code>, pick a model, and copy the settings into Claude Code or any OpenAI client. The machine that answers can read your prompt, so do not send secrets.</p>
   <p id="share">To share a model, point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server. Every job you serve earns credits. <a href="https://github.com/bitllm-org/bitllm/blob/main/docs/host-a-gpu.md">Hosting checklist</a>.</p>
   <div class="cmd">
     <pre>bitllm --upstream http://localhost:8000/v1 --concurrency 2</pre>
@@ -63,18 +63,13 @@
       <g id="map-dots"></g>
     </svg>
   </div>
-  <p class="cap" id="map-note" aria-live="polite">Loading the live map...</p>
-  <p class="cap"><span id="map-unlocated" hidden></span> <span id="map-time"></span></p>
+  <p class="cap"><span id="map-note" aria-live="polite">Loading the live map...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
-      <thead><tr><th>Model</th><th>Free slots</th><th>Who can read your prompt</th></tr></thead>
-      <tbody id="map-models"><tr><td colspan="3">Loading...</td></tr></tbody>
+      <thead><tr><th>Model</th><th>Free slots</th></tr></thead>
+      <tbody id="map-models"><tr><td colspan="2">Loading...</td></tr></tbody>
     </table>
   </div>
-  <!-- Sponsor note, 30 November to 7 December 2026. The data-phala="buy" href is
-       the tracked sign-up link Phala sent on 1 December. -->
-  <p class="small" id="phala">The <code>tee/</code> models are paid for this week by Phala. <a data-phala="home" href="https://phala.com">Powered by Phala</a>. <a data-phala="buy" href="https://redpill.ai/register?utm_source=bitllm&amp;utm_content=website">Buy tokens at redpill.ai</a>. <a href="/docs/#privacy">What sealing covers</a>.</p>
-
   <section id="ranking" hidden>
     <h2>Who has shared the most</h2>
     <div class="tbl">
@@ -88,11 +83,9 @@
 
   <footer class="foot">
     <ul class="links">
-      <li><a href="/docs/">How it works</a></li>
       <li><a href="/docs/#access">Who gets served</a></li>
       <li><a href="/docs/#privacy">Privacy</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
-      <li><a href="https://github.com/bitllm-org/bitllm">Source</a></li>
       <li><a href="https://github.com/bitllm-org/bitllm/releases/latest">Releases<span data-version-row hidden> (<span data-version></span>)</span></a></li>
       <li><a href="https://github.com/bitllm-org/bitllm/blob/main/README.zh.md">中文说明</a></li>
     </ul>
