@@ -20,7 +20,7 @@
       "id": "7295150c7ffd436b8e5eb845089d89ce"
     }
   ],
-  // Keeps /network.json fresh: a one minute cron dispatches the node repo's
+  // Keeps network.json fresh: a one minute cron dispatches the node repo's
   // workflow whenever the snapshot is more than three minutes old, so the map
   // lands about every four minutes. See scheduled() in src/index.js.
   "triggers": {

@@ -1,8 +1,7 @@
-// A request that matches a file in public/ never reaches this code: the assets
-// layer answers it, so the headers on those files live in public/_headers. This
-// code answers /network.json, a snapshot of one node's GET /network that a
-// scheduled job in the node repo writes to KV, /ranking.json, which is read
-// from KV the same way, and anything no file matches.
+// A request that matches a file in public/ or a line in public/_redirects never
+// reaches this code: the assets layer answers it, so the headers on those files
+// live in public/_headers. What is left here is the cron, which keeps the live
+// snapshots in R2 fresh, and the 404 for anything no file matches.
 const REPO = "bitllm-org/bitllm";
 const WORKFLOW = "network-map.yml";
 // A published run takes about a minute. At one cron tick a minute and this
@@ -15,55 +14,14 @@ const STALE_MS = 3 * 60 * 1000;
 // The cache is per data centre, so it is a hint; a duplicate would only cost
 // one extra KV write, and the workflow serialises itself anyway.
 const LOCK = "https://bitllm.org/__dispatch-lock";
-const EMPTY = JSON.stringify({
-  updated: null,
-  nodes: 0,
-  unlocated: 0,
-  cell_km: 156,
-  models: [],
-  cells: [],
-  versions: {},
-});
-
 // The ranking: sharers by credits earned. Whoever writes the `ranking` key
 // publishes { updated, rows: [{ name, credits, jobs }] }, with a name only for
 // an account that linked a wallet, and no node ids or addresses. Until
 // something writes it, this is what the page gets, and it hides the section.
 const NO_RANKING = JSON.stringify({ updated: null, rows: [] });
 
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "access-control-allow-origin": "*",
-};
-
-async function snapshot(env, key, empty) {
-  let body;
-  try {
-    body = (await env.NETWORK.get(key)) ?? empty;
-  } catch (err) {
-    console.error(`${key}.json: KV read failed:`, err);
-    // The page treats any status but 2xx as "live data unavailable" and keeps
-    // what it already has.
-    return new Response(
-      JSON.stringify({ error: `The ${key} snapshot is not available right now.` }),
-      {
-        status: 503,
-        headers: { ...JSON_HEADERS, "cache-control": "no-store", "retry-after": "60" },
-      },
-    );
-  }
-  // Not put in the Cache API: a response from there gets the zone's browser
-  // cache time, hours, whatever it says here. KV has its own edge cache.
-  return new Response(body, {
-    headers: { ...JSON_HEADERS, "cache-control": "public, max-age=60" },
-  });
-}
-
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/network.json") return snapshot(env, "network", EMPTY);
-    if (pathname === "/ranking.json") return snapshot(env, "ranking", NO_RANKING);
     return env.ASSETS.fetch(request);
   },
 
@@ -138,8 +96,7 @@ async function dispatchIfStale(env) {
 // mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
 // The KV value's hash is kept on the object, so an unchanged snapshot costs
 // one KV read and one R2 head a minute, and no write. `empty` stands in for a
-// key nothing has written: without an object in R2 every reader would fall back
-// to the Worker and use up its daily requests.
+// key nothing has written, so that the page gets an empty list and not a 404.
 async function mirror(env, key, empty) {
   try {
     const raw = (await env.NETWORK.get(key)) ?? empty;

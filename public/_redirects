@@ -1,0 +1,5 @@
+# The live snapshots are in R2 behind Cloudflare's cache. The assets layer answers
+# these two paths, so a reader costs no Worker request. The Worker answered them
+# until 2026-12-15, when readers used up its 100,000 daily requests by 15:30 UTC.
+/network.json https://data.bitllm.org/network.json 302
+/ranking.json https://data.bitllm.org/ranking.json 302

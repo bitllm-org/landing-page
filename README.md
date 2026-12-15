@@ -18,17 +18,18 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 | `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
 | `public/_headers` | headers on files, including HSTS and the Content-Security-Policy on `/` and `/docs/`; a new script or API origin goes here |
-| `src/index.js` | the Worker: answers `/network.json` and `/ranking.json` from KV, cacheable for a minute. Files in `public/` bypass it |
+| `src/index.js` | the Worker: a cron that keeps the live snapshots fresh and copies them from KV to R2. Files in `public/` bypass it |
+| `public/_redirects` | sends `/network.json` and `/ranking.json` to the R2 copies. Like files, it costs no Worker request |
 | `wrangler.jsonc` | Worker name, assets directory, KV binding and custom domains |
 | `scripts/check.sh` | the check that runs before every deploy |
 
 ## Live map
 
-`GET /network.json` is answered from the `network` key in the Worker's KV namespace. A GitHub
-workflow in the node repository writes that key about every four minutes, and the key expires one hour
-after the last write. The snapshot has counts per model and per ~156 km cell and no peer ids or
-addresses. If the key is empty the page shows an empty network instead of failing. If KV fails the
-Worker answers 503 with a JSON error and the page says live data is unavailable. The page marks a
+The page reads https://data.bitllm.org/network.json, an R2 object behind Cloudflare's cache, and
+`/network.json` redirects there. A GitHub workflow in the node repository writes the `network` key in
+the Worker's KV namespace about every four minutes, and the Worker's cron copies it to R2. No reader
+costs a Worker request: the free plan has 100,000 a day, and readers used them up on 2026-12-15. The snapshot has counts per model and per ~156 km cell and no peer ids or
+addresses. If the object cannot be read the page says live data is unavailable. The page marks a
 snapshot stale after 15 minutes.
 
 The page marks a model as sealed to a TEE when its name starts with `tee/`. That is `SealedPrefix`
@@ -51,8 +52,8 @@ not show `free` and `max`: each server states its own, and nothing checks them.
 
 ## Ranking
 
-`GET /ranking.json` is answered from the `ranking` key in the same KV namespace. Nothing writes that
-key yet, so the Worker answers an empty list and the page hides the section. The value a publisher
+The ranking takes the same way, from the `ranking` key. Nothing writes that
+key yet, so the cron publishes an empty list and the page hides the section. The value a publisher
 writes is:
 
 ```json
@@ -94,7 +95,7 @@ send `bitllm.org/*` and `www.bitllm.org/*` to the Worker:
 
 The existing proxied records stay; the routes take precedence at the edge, so no DNS change is
 needed. The Worker has a KV binding named `NETWORK` (namespace `7295150c7ffd436b8e5eb845089d89ce`)
-and answers `/network.json` from its `network` key.
+and an R2 binding named `DATA` (bucket `bitllm-data`, public at data.bitllm.org).
 
 To deploy by hand:
 
