@@ -191,7 +191,7 @@
     <p>The beta is invite-only in the BitTorrent sense: no account is needed to try the network, and membership decides who gets a free slot first, not who can connect.</p>
     <ul>
       <li>An <strong>invite</strong> is a signature from an Ethereum account. Nodes gossip invites; there is no membership server. Revoking an account takes membership from it and from everyone it invited; they are then served like uninvited nodes.</li>
-      <li>A member is served on any free slot. An uninvited node is served only when a server is idle, unless its owner starts with <code>--open</code>.</li>
+      <li>A member is served on any free slot. Most capacity today is on open servers (<code>--open</code>), which serve anyone; a node id they have not seen before is on probation for its first hours and gets spare slots only, then is served like everyone else. On a server that is not open, an uninvited node is served only when it is idle.</li>
       <li>Sharing makes you a <strong>contributor</strong>: 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.</li>
       <li>A server owner can still restrict serving to an allow list (<code>--allow</code>), refuse one node (<code>--deny</code>), or set a daily quota. Those are per-server decisions, not network policy.</li>
     </ul>
