@@ -28,11 +28,12 @@ const env = {
     put: async (k, body, o) => { puts++; r2.set(k, { body, customMetadata: o.customMetadata }); },
   },
 };
-globalThis.fetch = async () => new Response(null, { status: 204 });
+const asked = [];
+globalThis.fetch = async (url) => { asked.push(String(url).split("/").at(-2)); return new Response(null, { status: 204 }); };
 console.log = () => {};
-const tick = async () => {
+const tick = async (minute = 0) => {
   const all = [];
-  await worker.scheduled({}, env, { waitUntil: (x) => all.push(x) });
+  await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 15, 22, minute) }, env, { waitUntil: (x) => all.push(x) });
   await Promise.all(all);
   return JSON.parse(r2.get("network.json").body);
 };
@@ -46,4 +47,8 @@ got = await tick();
 assert.deepEqual([got.updated, got.models[0].probe], [T2, p(T1)]);
 kv.network = first;
 assert.equal((await tick()).updated, T2);
+// The newcomer check starts once an hour.
+asked.length = 0;
+for (let m = 0; m < 60; m++) await tick(m);
+assert.equal(asked.filter((w) => w === "newcomer-check.yml").length, 1);
 process.stdout.write("worker: ok\n");

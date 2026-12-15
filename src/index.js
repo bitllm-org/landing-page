@@ -6,6 +6,10 @@ import { withProbes } from "./probes.js";
 
 const REPO = "bitllm-org/bitllm";
 const WORKFLOW = "network-map.yml";
+// Once an hour, at this minute: joins from outside with a new identity, and
+// opens an issue when newcomers cannot use the network.
+const CHECK = "newcomer-check.yml";
+const CHECK_MINUTE = 17;
 // A published run takes about a minute. At one cron tick a minute and this
 // threshold, a new snapshot lands about every four minutes, which is one KV
 // write per cycle and about 360 a day, staying under the 50% alert threshold
@@ -34,6 +38,9 @@ export default {
   async scheduled(controller, env, ctx) {
     const outcome = await dispatchIfStale(env);
     console.log("map cron:", outcome);
+    if (new Date(controller.scheduledTime).getUTCMinutes() === CHECK_MINUTE) {
+      ctx.waitUntil(dispatch(env, CHECK));
+    }
     // The page reads the snapshots from R2 at https://data.bitllm.org, where
     // Cloudflare's cache answers them: no Worker request per reader, so a
     // traffic spike cannot use up the Worker's daily requests and blank the
@@ -73,8 +80,15 @@ async function dispatchIfStale(env) {
   if (Date.now() - updated < STALE_MS) return `fresh ${age}s`;
   if (!(await takeLock())) return `waiting on a run, ${age}s`;
 
+  const failed = await dispatch(env, WORKFLOW);
+  if (failed) return failed;
+  return `dispatched ${age}s`;
+}
+
+// dispatch starts a workflow in the node repo. It returns "" or what went wrong.
+async function dispatch(env, workflow) {
   const res = await fetch(
-    `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`,
+    `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/dispatches`,
     {
       method: "POST",
       headers: {
@@ -87,12 +101,10 @@ async function dispatchIfStale(env) {
       body: JSON.stringify({ ref: "main" }),
     },
   );
-  if (!res.ok) {
-    const text = await res.text();
-    console.error("map dispatch failed", res.status, text);
-    return `failed ${res.status} ${text.slice(0, 80)}`;
-  }
-  return `dispatched ${age}s`;
+  if (res.ok) return "";
+  const text = await res.text();
+  console.error(`${workflow} dispatch failed`, res.status, text);
+  return `failed ${res.status} ${text.slice(0, 80)}`;
 }
 
 // mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
