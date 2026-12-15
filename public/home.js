@@ -1,15 +1,7 @@
 // The live snapshots come from R2 behind Cloudflare's cache at
-// data.bitllm.org, so readers cost no Worker requests. The Worker's own
-// /<key>.json answers if that fails.
-async function snapshot(key) {
-  try {
-    const r = await fetch(`https://data.bitllm.org/${key}.json`);
-    if (r.ok) return r;
-  } catch (e) {
-    // fall through to the Worker
-  }
-  return fetch(`/${key}.json`);
-}
+// data.bitllm.org, so readers cost no Worker requests. The zone tells browsers
+// to keep them for four hours, so "no-cache" makes the browser ask each time.
+const snapshot = key => fetch(`https://data.bitllm.org/${key}.json`, { cache: "no-cache" });
 
 // Copy buttons take the text of the command beside them.
 document.addEventListener("click", e => {
@@ -33,7 +25,7 @@ document.addEventListener("click", e => {
 // say "sealed", and must not say "verified".
 const isSealed = id => id.startsWith("tee/");
 
-// Live map and table. Reads /network.json, which the Worker answers from KV.
+// Live map and table. Reads network.json, which the Worker's cron copies to R2.
 // The snapshot holds counts per model and per ~156 km cell, no peer ids or
 // addresses. Cells close on screen merge into one stitch.
 (() => {
