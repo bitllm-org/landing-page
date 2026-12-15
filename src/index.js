@@ -74,6 +74,11 @@ export default {
   async scheduled(controller, env, ctx) {
     const outcome = await dispatchIfStale(env);
     console.log("map cron:", outcome);
+    // The page reads the snapshots from R2 at https://data.bitllm.org, where
+    // Cloudflare's cache answers them: no Worker request per reader, so a
+    // traffic spike cannot use up the Worker's daily requests and blank the
+    // map. Copy each KV key there when it changed.
+    if (env.DATA) ctx.waitUntil(Promise.all([mirror(env, "network"), mirror(env, "ranking")]));
     // The snapshot itself shows whether the loop works. Only write the probe
     // key when dispatch fails, avoiding 96 extra KV writes/day on healthy ticks.
     if (outcome.startsWith("failed ")) {
@@ -128,4 +133,24 @@ async function dispatchIfStale(env) {
     return `failed ${res.status} ${text.slice(0, 80)}`;
   }
   return `dispatched ${age}s`;
+}
+
+// mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
+// The KV value's hash is kept on the object, so an unchanged snapshot costs
+// one KV read and one R2 head a minute, and no write.
+async function mirror(env, key) {
+  try {
+    const raw = await env.NETWORK.get(key);
+    if (!raw) return;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const have = await env.DATA.head(`${key}.json`);
+    if (have?.customMetadata?.sha256 === sum) return;
+    await env.DATA.put(`${key}.json`, raw, {
+      httpMetadata: { contentType: "application/json", cacheControl: "public, max-age=60" },
+      customMetadata: { sha256: sum },
+    });
+  } catch (err) {
+    console.error(`${key}.json: R2 mirror failed:`, err);
+  }
 }
