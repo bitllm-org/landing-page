@@ -90,7 +90,8 @@ td { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--stitch); ver
 th:last-child, td:last-child { padding-right: 0; }
 #map-models td { vertical-align: baseline; }
 #map-models td:first-child { font: .84rem/1.7 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
-.live th:last-child, #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live th:nth-child(n+2), #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#map-models .dim { color: var(--soft); }
 #map-models .sealed { margin-left: .4rem; color: var(--red); font: 600 .8rem var(--text); }
 
 /* The ranking */

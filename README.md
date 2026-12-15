@@ -9,7 +9,7 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 
 | path | what it is |
 |---|---|
-| `public/index.html`, `public/home.js` | the landing page and its script. The page is for two readers, someone who wants to use models and someone who wants to share one: why, one install line, a short section for each, then the live map, the models online with their free slots, and the ranking. Everything else is on the docs page. The page reads without the script; the script adds the live data |
+| `public/index.html`, `public/home.js` | the landing page and its script. The page is for two readers, someone who wants to use models and someone who wants to share one: why, one install line, a short section for each, then the live map, the models online with how many nodes serve each and how fast it answers, and the ranking. Everything else is on the docs page. The page reads without the script; the script adds the live data |
 | `public/docs/index.html` | the architecture page: discovery, connectivity, request path, receipts, audits, privacy |
 | `public/site.css` | the one stylesheet shared by both pages: white, indigo, one column. It no longer follows the dashboard's dark tokens |
 | `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
@@ -43,6 +43,11 @@ v0.7.0 node can say that it serves a model sealed. The check is each client's, b
 a server that fails it is sent nothing. So a false claim can appear on the map but cannot draw a
 prompt. The page says "sealed" for these models and must not say "verified". Sealing covers message text and the answer, not tool definitions or tool calls
 (`SealChat` in `internal/aci/e2ee.go`), and the word "sealed" links to the docs section that says so.
+
+The publisher also asks each model something short about every fifteen minutes and puts the result on
+the model as `probe: {at, state, ms}` (`scripts/network-probe.py` in the node repository). The page
+shows it as "Answers in", and shows "not tested" when there is none or it is over an hour old. It does
+not show `free` and `max`: each server states its own, and nothing checks them.
 
 ## Ranking
 

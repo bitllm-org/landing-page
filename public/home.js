@@ -78,13 +78,8 @@ const isSealed = id => id.startsWith("tee/");
   function summary() {
     const d = data;
     if (!d.updated) return "No recent snapshot.";
-    // Rows count a node once per model it serves, so prefer the node-level
-    // totals. Snapshots from older nodes do not have them.
-    const free = d.free ?? d.models.reduce((a, m) => a + (m.free || 0), 0);
-    const max = d.max ?? d.models.reduce((a, m) => a + (m.max || 0), 0);
     if (!d.nodes) return isFresh(d) ? "No node is sharing a model right now." : "The last snapshot had no node sharing a model.";
-    const text = count(d.nodes, "node is", "nodes are") + " sharing " + count(d.models.length, "model", "models") + ". " +
-      free + " of " + count(max, "slot is", "slots are") + " free.";
+    const text = count(d.nodes, "node is", "nodes are") + " sharing " + count(d.models.length, "model", "models") + ".";
     return isFresh(d) ? text : "From the last snapshot: " + text;
   }
 
@@ -163,8 +158,19 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 2; td.textContent = text;
+    td.colSpan = 3; td.textContent = text;
     tbody.replaceChildren(tr);
+  }
+
+  // What the publisher saw when it last asked the model something short. Free
+  // slots are not shown: each server states its own, and nothing checks them.
+  const PROBE_KEPT = 60 * 60 * 1000;
+  function answers(p) {
+    const at = p ? new Date(p.at).getTime() : NaN;
+    if (isNaN(at) || Date.now() - at > PROBE_KEPT) return ["not tested", "dim"];
+    if (p.state === "ok" && Number.isFinite(p.ms)) return [(p.ms < 1000 ? "under 1" : (p.ms / 1000).toFixed(p.ms < 9950 ? 1 : 0)) + " s", ""];
+    if (p.state === "busy") return ["busy", "dim"];
+    return ["no answer", "dim"];
   }
 
   function table() {
@@ -178,7 +184,9 @@ const isSealed = id => id.startsWith("tee/");
         a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
         name.append(" ", a);
       }
-      const free = tr.insertCell(); free.className = "n"; free.textContent = m.free + " of " + m.max;
+      const nodes = tr.insertCell(); nodes.className = "n"; nodes.textContent = m.nodes;
+      const [text, dim] = answers(m.probe), time = tr.insertCell();
+      time.className = ("n " + dim).trim(); time.textContent = text;
       return tr;
     }));
   }
