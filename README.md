@@ -47,7 +47,9 @@ prompt. The page says "sealed" for these models and must not say "verified". Sea
 
 The publisher also asks each model something short about every fifteen minutes and puts the result on
 the model as `probe: {at, state, ms}` (`scripts/network-probe.py` in the node repository). The page
-shows it as "Answers in", and shows "not tested" when there is none or it is over an hour old. It does
+shows it as "Answers in", and shows "not tested" when there is none or it is over an hour old. A
+publisher that does not probe can write the key too: the cron keeps the newest probe it has seen for
+each model, and never replaces a snapshot with an older one. The page does
 not show `free` and `max`: each server states its own, and nothing checks them.
 
 ## Ranking

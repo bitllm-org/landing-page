@@ -10,6 +10,7 @@ done
 sh -n public/install.sh
 node --check src/index.js
 node --check public/home.js
+node scripts/test-worker.mjs
 
 if grep -n 'bitllm-network' $FILES; then
   echo "check: public links must use bitllm-org, not bitllm-network" >&2
