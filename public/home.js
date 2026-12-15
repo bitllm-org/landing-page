@@ -30,7 +30,7 @@ const isSealed = id => id.startsWith("tee/");
   const unloc = document.getElementById("map-unlocated");
   const tbody = document.getElementById("map-models");
   const NS = "http://www.w3.org/2000/svg";
-  let data = null, picked = null;
+  let data = null, picked = null, seen = 0;
 
   // The publisher lands a snapshot about every four minutes and the Worker
   // cron asks for a run whenever one is late, so fifteen minutes without a
@@ -181,11 +181,11 @@ const isSealed = id => id.startsWith("tee/");
 
   async function load() {
     try {
-      const r = await fetch("/network.json", { cache: "no-store" });
+      const r = await fetch("/network.json");
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       if (!Array.isArray(d.cells) || !Array.isArray(d.models)) throw new Error("bad data");
-      data = d;
+      data = d; seen = Date.now();
       freshness();
       if (!picked) note.textContent = summary();
       draw(); unlocated(); table();
@@ -201,7 +201,12 @@ const isSealed = id => id.startsWith("tee/");
       }
     }
   }
-  load(); setInterval(load, 60000);
+  // A new snapshot lands about every four minutes, and every read is a
+  // Worker request, which the free plan caps per day: read no more often
+  // than that, and not at all while the tab is hidden.
+  load();
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 4 * 60000);
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && data && Date.now() - seen > 4 * 60000) load(); });
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
 })();
 
