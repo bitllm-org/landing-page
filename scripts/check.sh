@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-FILES="public/index.html public/home.js public/docs/index.html public/llms.txt public/install.sh public/install.ps1"
+FILES="public/index.html public/home.js public/docs/index.html public/llms.txt public/llms-share.txt public/llms-reference.txt public/install.sh public/install.ps1"
 for f in $FILES; do
   [ -s "$f" ] || { echo "check: $f is missing or empty" >&2; exit 1; }
 done
@@ -52,7 +52,7 @@ if missing:
     sys.exit(1)
 PY
 
-if grep -n '—' public/index.html public/home.js public/docs/index.html public/llms.txt; then
+if grep -n '—' public/index.html public/home.js public/docs/index.html public/llms*.txt; then
   echo "check: user-facing copy has no em dashes (see AGENTS.md in bitllm-org/bitllm)" >&2
   exit 1
 fi
