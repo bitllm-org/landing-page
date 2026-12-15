@@ -1,0 +1,51 @@
+# BitLLM: share a model server
+
+For an AI agent that helps a user share their own model with the network. Install BitLLM first: step 1 of https://bitllm.org/llms.txt. Errors and access rules are in https://bitllm.org/llms-reference.txt.
+
+Tell the user before you start: strangers' requests will run on their hardware, the node listens on all network interfaces, and UPnP asks the router to forward its port (`--upnp=false` and `--mdns=false` turn discovery off). Only the user can sign invites or link a wallet. Never ask for or handle their seed phrase.
+
+## Find the server and name the model
+
+The user needs an inference server already running with an OpenAI-compatible API. Find it:
+
+```sh
+for p in 8000 30000 8080 11434 1234; do curl -sf -m 2 http://127.0.0.1:$p/v1/models > /dev/null && echo "server on :$p"; done
+```
+
+Common defaults: vLLM 8000, SGLang 30000, llama.cpp 8080, Ollama 11434, LM Studio 1234. Read the model id the server reports:
+
+```sh
+curl -s http://127.0.0.1:PORT/v1/models
+```
+
+Map that local id to a network name. A public model uses its **exact Hugging Face repo id**, slash and case as published, so independent hosts serving the same repo match and can replace each other. A quant or fine-tune uses the repo id of the actual weights (for example `Hygaard/Inkling-2-Small-oQe-3.07bpw-MLX`), or the base id plus a suffix when the weights have no repo of their own. A private or brand-new model can use any stable name; nothing needs to be registered first.
+
+Which models the network serves changes by the hour as hosts join and leave, so this file does not list them. The live list is `curl -s http://127.0.0.1:7778/v1/models` on any node, or https://data.bitllm.org/network.json (refreshed every few minutes), which the map on https://bitllm.org shows. Pick a network name that already exists there when your weights match it.
+
+Names are `<model>[-<quant>][-<source>]`; the model part keeps the Hub id's case and slashes. One network name must mean one set of weights. If the server's id already is the right network name, do not pass `--model` at all.
+
+## Start sharing
+
+Only one node runs per machine, so stop a node that is already running first (`pkill -x bitllm`):
+
+```sh
+nohup bitllm --upstream http://127.0.0.1:PORT/v1 --concurrency 2 > ~/.bitllm.log 2>&1 &
+until curl -sf http://127.0.0.1:7778/status > /dev/null; do sleep 1; done
+curl -s http://127.0.0.1:7778/status
+```
+
+Without `--model`, every model the server reports is shared under exactly that id, and the node re-reads the list every 30 seconds while it runs: a model added to vLLM later appears without restarting BitLLM. Use `--model LOCAL_ID=NETWORK_NAME` only to rename a local id or to share a subset; that pins the mapping.
+
+Check: `serving` in the status lists NETWORK_NAME. Set `--concurrency` to how many parallel requests the server can take without slowing the user down. A model the user shares stays on their machine: requests for it are answered by their own server. If that server is down the gateway answers 503, unless `--peer-fallback` is set, which sends those requests to peers that can read them.
+
+## Keep it running
+
+Use the service from step 5 of https://bitllm.org/llms.txt, and add the sharing flags to `ExecStart` (Linux), the `ProgramArguments` array (macOS) or `-Argument` of `New-ScheduledTaskAction` (Windows). `bitllm share off` stops taking requests while the node keeps running, and `bitllm share on` starts again.
+
+## Flags
+
+Useful flags: `--upstream-key KEY` if the server needs an API key (or set `BITLLM_UPSTREAM_KEY`, which keeps it out of the process list); `--max-tokens N` caps tokens per peer request (default 32768); `--free-daily N` sets a daily quota per member (default 0, no limit); `--open` also serves uninvited nodes on spare slots (`--open-slots N` caps their slots, `--open-daily N` caps their credits per UTC day). `--upstream-timeout D` is the longest the server may take to send response headers (default 10 minutes); a non-streaming answer sends them only after generating. `--allow PEER_ID` (repeatable) serves only the listed nodes and refuses all others; `--deny PEER_ID` (repeatable) refuses one node while everyone else is served as before, and on a v0.5.1+ client that refusal is permanent, so its gateway tries another server. `--attribution-log` writes one local line per countersigned receipt with the node id, address and token counts, never the prompt or the answer. `--ipv6=false` listens on IPv4 only: use it if the machine has a public IPv6 address and the user does not want the p2p port reachable from the internet (cost: IPv6-only peers cannot dial it directly, so more traffic goes through relays). `--e2ee-only` is for an upstream that is an Attested Confidential Inference gateway (a TEE): the node announces its models as sealed, clients list them as `tee/<model>`, and it serves only requests sealed to that TEE. `--weights NAME=HASH` states which weights the server loads (the hash comes from `bitllm hash-model DIR`). With a vLLM server, `--audit-serve` offers this node as an auditor for other nodes' spot checks (off by default); `--audit-every N` sets how many real requests pass between a client's spot checks (default 50). `--roots ADDR` replaces the root account, for private networks and tests. `--gateway ADDR` moves the gateway; if other machines can reach it, set `--gateway-key KEY` (or `BITLLM_GATEWAY_KEY`), and every request except the dashboard page must then carry the key as `Authorization: Bearer` or `x-api-key`. `--location LAT,LON` declares a coarse location for the live map at https://bitllm.org: only ask the user for this, never guess it; any point in their city is enough, and only a ~150 km cell is announced.
+
+Hosts forward only the request fields they know from a peer: the standard OpenAI and Anthropic fields and the audit fields, `data:` images only, one prompt per `/completions` request. `--peer-field NAME` adds a field and can be repeated. Requests written on the user's own machine are not filtered.
+
+If the machine can accept inbound TCP and UDP 4001, it can also help as a **public relay** (DHT server and relay, no DNS record): `--public --port 4001 --announce /ip4/PUBLIC_IP/tcp/4001 --announce /ip4/PUBLIC_IP/udp/4001/quic-v1`. It needs no model: a bare `--public` relay works once the seeds run v0.5.0. Add `--upstream URL` to serve a model as well. NATed nodes discover it through that announce, so relay capacity grows with the network.

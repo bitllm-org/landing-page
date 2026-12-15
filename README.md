@@ -15,7 +15,8 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 | `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
 | `public/world.svg`, `public/stitch.svg` | the world outline and the one cross stitch the map is drawn with: the stylesheet tiles the stitch and cuts it to the land |
 | `public/favicon.svg`, `public/logo-128.png` | the mark, from [bitllm-org/branding](https://github.com/bitllm-org/branding) |
-| `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt |
+| `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt. It covers one path only, using models from the network, and stays short: agents follow it from top to bottom |
+| `public/llms-share.txt`, `public/llms-reference.txt` | the same for sharing a model server, and the details a first setup does not need: errors, access rules, sealed models, local API |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
 | `public/_headers` | headers on files, including HSTS and the Content-Security-Policy on `/` and `/docs/`; a new script or API origin goes here |
 | `src/index.js` | the Worker: a cron that keeps the live snapshots fresh and copies them from KV to R2. Files in `public/` bypass it |
@@ -78,8 +79,8 @@ npx wrangler@4 dev                        # the Worker, as Cloudflare runs it
 
 Open http://127.0.0.1:8000 or the URL Wrangler prints.
 
-Keep `public/llms.txt` in step with the flags and error messages in
-[bitllm-org/bitllm](https://github.com/bitllm-org/bitllm): it is the file agents follow when
+Keep `public/llms*.txt` in step with the flags and error messages in
+[bitllm-org/bitllm](https://github.com/bitllm-org/bitllm): they are the files agents follow when
 setting BitLLM up.
 
 ## Cloudflare setup
