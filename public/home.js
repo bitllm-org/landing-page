@@ -1,3 +1,16 @@
+// The live snapshots come from R2 behind Cloudflare's cache at
+// data.bitllm.org, so readers cost no Worker requests. The Worker's own
+// /<key>.json answers if that fails.
+async function snapshot(key) {
+  try {
+    const r = await fetch(`https://data.bitllm.org/${key}.json`);
+    if (r.ok) return r;
+  } catch (e) {
+    // fall through to the Worker
+  }
+  return fetch(`/${key}.json`);
+}
+
 // Copy buttons take the text of the command beside them.
 document.addEventListener("click", e => {
   const b = e.target.closest(".copy");
@@ -181,7 +194,7 @@ const isSealed = id => id.startsWith("tee/");
 
   async function load() {
     try {
-      const r = await fetch("/network.json");
+      const r = await snapshot("network");
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       if (!Array.isArray(d.cells) || !Array.isArray(d.models)) throw new Error("bad data");
@@ -221,7 +234,7 @@ const isSealed = id => id.startsWith("tee/");
   const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " B" : n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : Math.round(n).toLocaleString("en-US");
   async function load() {
     try {
-      const r = await fetch("/ranking.json", { cache: "no-store" });
+      const r = await snapshot("ranking");
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       const list = (Array.isArray(d.rows) ? d.rows : []).filter(x => x && Number.isFinite(x.credits) && x.credits > 0)

@@ -8,6 +8,12 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "r2_buckets": [
+    {
+      "binding": "DATA",
+      "bucket_name": "bitllm-data"
+    }
+  ],
   "kv_namespaces": [
     {
       "binding": "NETWORK",
