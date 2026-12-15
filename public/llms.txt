@@ -54,6 +54,12 @@ curl -s http://127.0.0.1:7778/v1/models
 
 Each entry has an `id` (the model name to use), `nodes` (how many peers serve it) and `privacy` (who can read a request: `operator-trusted` or `tee-e2ee`). An empty list means no peer serves anything yet; wait and retry, do not invent a model name.
 
+Pick the model for the user like this:
+
+- Prefer an `id` with more `nodes`. Hosts join and leave; a model served by many of them keeps working when one goes away, one served by a single host does not.
+- Ask the user what matters to them (coding, a model without refusals, privacy) and pick among the ids that fit. Do not pick one only because it is first in the list.
+- Write the chosen `id` into the tool's config, and tell the user which one it is. If a later request fails with `no peer serves model X`, the model was renamed or its hosts left: run `curl -s http://127.0.0.1:7778/v1/models` again, pick again, and update the config.
+
 An `id` that starts with `tee/` is a sealed model, for example `tee/phala/deepseek-v4.1-flash-1017-uncensored` or `tee/deepseek/deepseek-v4.1-flash-1017`. Asking for the `tee/` name is how the user requires encryption: the node checks the TEE's attestation itself, seals the request to it, sends it to no server whose TEE did not verify, and never in the clear. A `tee/` name in the list is what a server says about itself: the check happens on this node at the time of the request, and if it fails the request is refused with a 502 and nothing is sent. It needs v0.7.0 or newer (`bitllm update` installs the latest release) and works with both APIs below, so Claude Code needs only the `tee/` name as its model. The limit on tool calls in "Before you start" applies: say it to the user before an agent that runs commands or writes files uses a sealed model.
 
 Check with one request (replace MODEL with an `id` from the list):
@@ -148,15 +154,50 @@ systemctl --user daemon-reload && systemctl --user enable --now bitllm
 loginctl enable-linger "$USER"   # keep it running after logout
 ```
 
-Add the sharing flags to `ExecStart` for Task 3. On macOS, a LaunchAgent in `~/Library/LaunchAgents` with `KeepAlive` does the same job.
+macOS, as a LaunchAgent:
+
+```sh
+mkdir -p ~/Library/LaunchAgents
+cat > ~/Library/LaunchAgents/org.bitllm.node.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.bitllm.node</string>
+  <key>ProgramArguments</key><array><string>$HOME/.local/bin/bitllm</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardErrorPath</key><string>$HOME/.bitllm.log</string>
+</dict></plist>
+PLIST
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.bitllm.node.plist
+```
+
+Windows (PowerShell), a task that starts the node at logon and restarts it if it stops:
+
+```powershell
+$exe = "$env:LOCALAPPDATA\bitllm\bitllm.exe"
+$action = New-ScheduledTaskAction -Execute $exe
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "BitLLM node" -Action $action -Trigger $trigger -Settings $settings -Force
+Start-ScheduledTask -TaskName "BitLLM node"
+```
+
+Check after a reboot: `curl -s http://127.0.0.1:7778/status` answers. If the node was started by hand in Task 2, stop that one first, or the service finds port 7778 in use.
+
+Add the sharing flags to `ExecStart` (Linux), the `ProgramArguments` array (macOS) or `-Argument` of `New-ScheduledTaskAction` (Windows) for Task 3.
 
 Updates: nodes update only to a release signed with a key in the binary; a release with a missing or wrong signature is refused and the running binary stays as it is. A release build checks for a newer release 30 seconds after start and every 6 hours, installs the binary after checking it against the release's signed `SHA256SUMS`, and restarts itself in place when the node is idle (same terminal, same systemd unit, same peer id), or after 24 hours if it stays busy. `--auto-update=false` turns it off; `bitllm update` checks and installs now, `bitllm update --check` only reports, and `bitllm update --tag vX.Y.Z` installs one named release through the same checks. The replaced binary is kept as `bitllm.prev`, and after three failed starts of a release it installed by itself, the node goes back to it. On Windows the new binary is used at the next start. Builds from source and CI builds never update themselves.
 
-## Access rules (invite-only beta)
+## Access rules
 
-1. An invite gets you served on any free slot. Uninvited nodes are served only when a server is idle, unless its owner opens it to everyone.
-2. There is no daily quota by default. A server owner can set one.
-3. Sharing makes you a contributor: 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.
+Each server owner sets the rules for their server. What a new user meets today:
+
+1. Most capacity is on open servers, which serve anyone. A node id they have not seen before is on probation for its first hours: it gets spare slots only, so a busy server may answer `429 busy` and the gateway waits and retries. After probation it is served like everyone else. Tell the user this, so a slow first hour does not look broken.
+2. Some servers serve members only (an invite) or a fixed list (`--allow`). An invite gets the user served on any free slot of such a server.
+3. There is no daily quota by default. A server owner can set one.
+4. Servers refuse nodes used for harm: attacking systems without permission, malware, fraud, stolen or bought accounts. That refusal is `403 ... declines requests from this peer`.
+5. Sharing makes you a contributor: 10 invites instead of 3 once your nodes have served, and no quota on a server that asked your node for a job in the last 7 days.
 
 To become a member the user needs an Ethereum address, an invite from a member, and a link between this node and that address. The user does the wallet steps in the dashboard ("Link wallet"); do not handle their keys. Linking is public: it ties the node id to the wallet address and display name, so tell the user first. `GET /members/me` shows the node's membership. `bitllm invite --revoke 0xADDRESS` revokes an account (roots only).
 
@@ -172,6 +213,8 @@ To become a member the user needs an Ethereum address, an invite from a member, 
 - `400 At most N image(s) may be provided in one prompt`: the serving model takes at most N images per request, and the server that answered runs an older bitllm (current servers keep only the newest N images instead). Start a new agent session to drop old screenshots, or retry later.
 - `403 not allowed: this server serves only the peers its owner listed with --allow ...`: every server for that model serves only its own list. The message includes this node's id; the user can send it to that server's owner, or use another model.
 - `403 not allowed: this server declines requests from this peer`: the server owner denied this node with `--deny`. A v0.5.1+ gateway skips that server and tries another; if it is the only one serving the model, use another model.
+- `502 all peers failed: failed to dial: ...` or `context deadline exceeded`: no server for that model could be reached. Do these in order: (1) `bitllm update`, then restart the node, since older releases reach servers behind NAT less reliably; (2) wait a minute and retry, since a server may be renewing its relay slot; (3) check `/v1/models` and try an `id` with more `nodes`; (4) on a network that blocks outbound UDP or port 4001 (some offices, schools, hotels), try another network or a VPN. If it still fails, the user can open an issue at https://github.com/bitllm-org/bitllm/issues with the exact error, the time in UTC and the node id from `curl -s http://127.0.0.1:7778/status`.
+- `all peers refused: not allowed: this server declines requests from this peer`: the only server(s) for that model refused this node id. Use another model. If the user believes it is a mistake, they can send the node id to the server owner, or open an issue at https://github.com/bitllm-org/bitllm/issues for the hosts the BitLLM maintainers run.
 - `403 use http://127.0.0.1 or http://localhost`: the gateway only accepts local hostnames. Use 127.0.0.1, not the machine's LAN name.
 - `401 this gateway has a key`: the node runs with `--gateway-key`. Send the key as `Authorization: Bearer` or `x-api-key`.
 - Port 7778 in use: another node is already running (`curl -s 127.0.0.1:7778/status`), or start with `--gateway 127.0.0.1:PORT`.
