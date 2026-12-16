@@ -107,7 +107,7 @@
   "loc": "u33",
   "weights": {"nvidia/GLM-5.3-Flash-NVFP4": "&lt;64 hex digits&gt;"}
 }</code></pre>
-    <p><code>v</code> is the release tag. <code>q</code> and <code>relay</code> appear only when there is a queue or the node is public. <code>loc</code> is a three-character geohash cell, sent only with <code>--location</code>. A weight hash is the 64 lowercase hex digits that <code>bitllm hash-model</code> prints, sent only with <code>--weights</code>.</p>
+    <p><code>v</code> is the release tag. <code>q</code> and <code>relay</code> appear only when there is a queue or the node is public. <code>loc</code> is a three-character geohash cell, sent only with <code>--location</code>, and <code>name</code> is sent only with <code>--name</code>. A weight hash is the 64 lowercase hex digits that <code>bitllm hash-model</code> prints, sent only with <code>--weights</code>.</p>
     <p>An announce is trusted only while it is fresh: a peer last seen within <code>3 × announce interval + 5 s</code> (about 35 seconds) is a routing candidate. That gives fast failure detection without a heartbeat server. A server that stops answering goes quiet on its next failed upstream check, and clients stop choosing it within three periods.</p>
 
     <h3>DHT: who serves this model, ever</h3>
@@ -267,6 +267,11 @@
     <p>"Answered" and "Time" are measured. Every 10 minutes a node run by the maintainers sends each model on each server a short request, as any client would. "Answered" is the share of those rounds in the last 24 hours in which the model answered, "new" when there are fewer than six, and "Time" is the median for an answer of up to 16 tokens. "Speed" comes from one 200 token answer an hour: tokens divided by the whole time, the wait included. A second test, about every fifteen minutes, helps tell whether a model answers right now: "busy" means every server was full. Models under 50%, models with no answer, and names that are not a known open model are folded away. This is the view of one or two clients, and it does not prove that the model is the one its name promises. Free slots are in the snapshot but not on the page, because each server states its own and nothing checks them.</p>
     <p>Only operators who passed <code>--location</code> are placed. The rest are counted in the "no location" bucket. Nothing is inferred from IP addresses.</p>
 
+    <h3 id="leaderboard">The leaderboard</h3>
+    <p>The same test requests rank the people who share. Each 10 minutes in which any server of a sharer answered adds to their hours, and the score counts those hours two or three times for larger models. More nodes do not add hours, so running twenty in front of one GPU gains nothing. The maintainers' own servers are the row named BitLLM, under the same rules; no one else can use that name.</p>
+    <p>To choose your name, start the node with <code>--name ana-gpu</code> (v0.8.19 or newer): 2 to 32 letters, digits, spaces and <code>._-</code>. It goes out with the node's announce and shows up within about 10 minutes. No wallet is needed. A display name set when linking a wallet works too. Nobody checks names, so a node with no wallet also has a short code such as <code>node-7f3a2</code>, which tells two nodes with the same name apart. A node with no name is shown by the prefix its models share, as in <code>lyber/</code>, or by that code.</p>
+    <p>"Served" is the credits in signed receipts. Anyone can raise their own by sending requests to themselves, so it does not affect the rank.</p>
+
     <h2 id="reference">Reference</h2>
     <h3>Local API</h3>
     <div class="tbl">
@@ -305,6 +310,7 @@
           <tr><td><code>--public</code></td><td>public DHT server and relay; joins the seeds; needs no model</td></tr>
           <tr><td><code>--dht-server</code></td><td>start as a seed; does not need the default seeds</td></tr>
           <tr><td><code>--bootstrap ADDR</code></td><td>join through a specific peer (a join code)</td></tr>
+          <tr><td><code>--name NAME</code></td><td>a public name for this node, shown on the leaderboard</td></tr>
           <tr><td><code>--location LAT,LON</code></td><td>declare a coarse location for the map</td></tr>
           <tr><td><code>--audit</code>, <code>--auditor ID</code></td><td>spot-check peers that answer you</td></tr>
           <tr><td><code>--audit-every N</code></td><td>with <code>--audit</code>: real requests to a peer between spot checks; default 50</td></tr>

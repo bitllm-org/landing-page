@@ -35,6 +35,8 @@ Only announce an address that stays the same and that accepts connections from o
 
 ## Start sharing
 
+Ask the user whether the node should have a public name. It shows on the leaderboard at https://bitllm.org, and no wallet is needed. If they want one, add `--name NAME` to the command below: 2 to 32 letters, digits, spaces and `._-`, for example `--name ana-gpu`. Do not pick one for them.
+
 Only one node runs per machine, so stop a node that is already running first (`pkill -x bitllm`):
 
 ```sh

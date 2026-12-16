@@ -292,7 +292,7 @@ const isSealed = id => id.startsWith("tee/");
 })();
 
 // The leaderboard. /ranking.json has one list of sharers per period, with a
-// display name for those who linked a wallet, a short handle for the others, and
+// name for those who chose one, a short handle for nodes with no wallet, and
 // no node ids or addresses. Until it is published the section stays hidden. The rank is the
 // place by score, whatever column the list is sorted by.
 (() => {
@@ -312,11 +312,12 @@ const isSealed = id => id.startsWith("tee/");
     const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
     const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
     name.className = linked ? "who" : "who anon";
-    // With no wallet: the prefix of the model names, if there is one, and a
-    // short handle that stays the same but does not lead to the node id.
+    // With no name: the prefix of the model names, if there is one. Anyone can
+    // choose any name, so a node with no wallet also shows a short handle, which
+    // stays the same but does not lead to the node id.
     const text = v => typeof v === "string" ? v.slice(0, MAX_NAME) : "";
     name.textContent = linked ? x.name.trim().slice(0, MAX_NAME) : text(x.alias) || text(x.id) || "Unnamed";
-    if (!linked && x.alias && x.id) {
+    if (x.id && name.textContent !== x.id) {
       const id = document.createElement("span");
       id.className = "id"; id.textContent = text(x.id);
       name.append(" ", id);

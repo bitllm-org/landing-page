@@ -70,18 +70,18 @@ add nothing. `score` is those hours, weighted 1 to 3 by the size of the largest 
 the page ranks by it. `credits` and `jobs` are what receipts report and do not rank: receipts carry
 per-server client pseudonyms, so they cannot tell real use from a server paying itself.
 
-A sharer is the wallet a node is linked to, shown by its public display name (`linked`). Servers with
-no wallet are one sharer when they announce the same models. The maintainers' own servers and denied
-servers are left out, and the value holds no node ids or wallet or network addresses. A sharer with no
-wallet name has `id`, a handle such as `node-7f3a2` made from the node id with a secret key, so that it
+A sharer is the wallet a node is linked to. Its name is the one its operator gave the node
+(`--name`, from v0.8.19), or the wallet's public display name; `linked` says that there is one. Servers with
+no wallet are one sharer when they announce the same models. The maintainers' own servers are one
+sharer, named `BitLLM`. Denied servers are left out, and the value holds no node ids or wallet or network addresses. A sharer with no
+wallet has `id`, a handle such as `node-7f3a2` made from the node id with a secret key, so that it
 is stable but cannot be traced back to the node id, and `alias`, the prefix its model names share
 (`lyber/...`), leaving out prefixes that name a model's maker (`PUBLISHERS` in the script).
 
 The value also has `models`, for the model table: for each model, `rate` is the share of the runs in the
 last 24 hours in which any server answered for it (over `tests` runs), `ms` the median time, `tps` the
 median tokens a second of an hourly 200 token answer, `day` the share for each of the 24 hours, `up`
-whether it answered in the last run, and `by` the public display names behind it. The maintainers'
-servers are in this one. The page folds away a model under 50%, and falls back to the probe in
+whether it answered in the last run, and `by` the public display names behind it. The page folds away a model under 50%, and falls back to the probe in
 `network.json` when this is over an hour old.
 
 `periods` has a list for 1, 7 and 30 days, each once there is more history than the period before it.
