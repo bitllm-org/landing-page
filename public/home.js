@@ -165,9 +165,24 @@ const isSealed = id => id.startsWith("tee/");
     return ["no answer", "dim"];
   }
 
+  // Models a reader can use now come first: answered, busy, not tested, no
+  // answer. Then more nodes, then the faster answer, then the name. Everything
+  // shown as "under 1 s" counts as equally fast, so rows do not swap on jitter.
+  const TIER = { ok: 0, busy: 1, failed: 3 };
+  function order(models) {
+    const key = m => {
+      const at = m.probe ? new Date(m.probe.at).getTime() : NaN;
+      const state = isNaN(at) || Date.now() - at > PROBE_KEPT ? "" : m.probe.state;
+      const tier = !state ? 2 : state === "ok" && !Number.isFinite(m.probe.ms) ? 3 : TIER[state] ?? 3;
+      return { m, tier, ms: tier === 0 ? Math.max(m.probe.ms, 1000) : 0 };
+    };
+    return models.map(key).sort((a, b) => a.tier - b.tier || b.m.nodes - a.m.nodes || a.ms - b.ms || a.m.id.localeCompare(b.m.id))
+      .map(k => k.m);
+  }
+
   function table() {
     if (!data.models.length) { message(emptyText()); return; }
-    tbody.replaceChildren(...data.models.map(m => {
+    tbody.replaceChildren(...order(data.models).map(m => {
       const tr = document.createElement("tr");
       const name = tr.insertCell(); name.textContent = m.id;
       // Only the exception is marked. What sealing covers is on the docs page.
