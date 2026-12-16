@@ -93,6 +93,8 @@ th:last-child, td:last-child { padding-right: 0; }
 .live th:nth-child(n+2), #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #map-models .dim { color: var(--soft); }
 #map-models .sealed { margin-left: .4rem; color: var(--red); font: 600 .8rem var(--text); }
+.more-rows { margin: 0 0 .8rem; padding: .5rem 0; border: 0; background: none; color: var(--ink); font: 600 .9rem var(--text); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.more-rows:hover { color: var(--red); }
 
 /* The ranking */
 .rank td:first-child, .rank th:first-child { width: 2.2rem; color: var(--soft); }

@@ -165,6 +165,12 @@ const isSealed = id => id.startsWith("tee/");
     return ["no answer", "dim"];
   }
 
+  // Families of open models, matched at the start of a word in the name. A
+  // server picks its own names and nothing proves them, so this only sorts out
+  // names that cannot be an open model (claude-...) or say nothing. Add new
+  // families here; until then their models are in the folded part.
+  const OPEN = /(^|[^a-z])(deepseek|qwen|qwq|glm|kimi|minimax|llama|mistral|mixtral|ministral|magistral|devstral|codestral|gemma|gpt-oss|phi-?\d|nemotron|hermes|step-?\d|hunyuan|hy\d|ernie|olmo|granite|command-[ar]|seed-oss|ling-|ring-|inkling|mimo|exaone|falcon|smollm|yi-|internlm|internvl|starcoder|dolphin|lfm)/i;
+
   // Models a reader can use now come first: answered, busy, not tested, no
   // answer. Then more nodes, then the faster answer, then the name. Everything
   // shown as "under 1 s" counts as equally fast, so rows do not swap on jitter.
@@ -174,28 +180,39 @@ const isSealed = id => id.startsWith("tee/");
       const at = m.probe ? new Date(m.probe.at).getTime() : NaN;
       const state = isNaN(at) || Date.now() - at > PROBE_KEPT ? "" : m.probe.state;
       const tier = !state ? 2 : state === "ok" && !Number.isFinite(m.probe.ms) ? 3 : TIER[state] ?? 3;
-      return { m, tier, ms: tier === 0 ? Math.max(m.probe.ms, 1000) : 0 };
+      return { m, tier, ms: tier === 0 ? Math.max(m.probe.ms, 1000) : 0, fold: tier > 1 || !OPEN.test(m.id) };
     };
-    return models.map(key).sort((a, b) => a.tier - b.tier || b.m.nodes - a.m.nodes || a.ms - b.ms || a.m.id.localeCompare(b.m.id))
-      .map(k => k.m);
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.m.nodes - a.m.nodes || a.ms - b.ms || a.m.id.localeCompare(b.m.id));
+  }
+
+  const more = document.getElementById("models-more"), why = document.getElementById("models-why");
+  let open = false;
+  more.addEventListener("click", () => { open = !open; table(); });
+
+  function row(m) {
+    const tr = document.createElement("tr");
+    const name = tr.insertCell(); name.textContent = m.id;
+    // Only the exception is marked. What sealing covers is on the docs page.
+    if (isSealed(m.id)) {
+      const a = document.createElement("a");
+      a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
+      name.append(" ", a);
+    }
+    const nodes = tr.insertCell(); nodes.className = "n"; nodes.textContent = m.nodes;
+    const [text, dim] = answers(m.probe), time = tr.insertCell();
+    time.className = ("n " + dim).trim(); time.textContent = text;
+    return tr;
   }
 
   function table() {
-    if (!data.models.length) { message(emptyText()); return; }
-    tbody.replaceChildren(...order(data.models).map(m => {
-      const tr = document.createElement("tr");
-      const name = tr.insertCell(); name.textContent = m.id;
-      // Only the exception is marked. What sealing covers is on the docs page.
-      if (isSealed(m.id)) {
-        const a = document.createElement("a");
-        a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
-        name.append(" ", a);
-      }
-      const nodes = tr.insertCell(); nodes.className = "n"; nodes.textContent = m.nodes;
-      const [text, dim] = answers(m.probe), time = tr.insertCell();
-      time.className = ("n " + dim).trim(); time.textContent = text;
-      return tr;
-    }));
+    const rows = order(data.models), folded = rows.filter(r => r.fold).length;
+    // With nothing above the fold, an empty table would hide the only models there are.
+    const foldable = folded > 0 && folded < rows.length;
+    more.hidden = !foldable; why.hidden = !foldable || !open;
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Show fewer" : "Show " + folded + " more";
+    if (!rows.length) { message(emptyText()); return; }
+    tbody.replaceChildren(...rows.filter(r => open || !foldable || !r.fold).map(r => row(r.m)));
   }
 
   function freshness() {
