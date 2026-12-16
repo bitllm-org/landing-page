@@ -150,20 +150,14 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 3; td.textContent = text;
+    td.colSpan = 4; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
   // What the publisher saw when it last asked the model something short. Free
   // slots are not shown: each server states its own, and nothing checks them.
   const PROBE_KEPT = 60 * 60 * 1000;
-  function answers(p) {
-    const at = p ? new Date(p.at).getTime() : NaN;
-    if (isNaN(at) || Date.now() - at > PROBE_KEPT) return ["not tested", "dim"];
-    if (p.state === "ok" && Number.isFinite(p.ms)) return [(p.ms < 1000 ? "under 1" : (p.ms / 1000).toFixed(p.ms < 9950 ? 1 : 0)) + " s", ""];
-    if (p.state === "busy") return ["busy", "dim"];
-    return ["no answer", "dim"];
-  }
+  const seconds = ms => (ms < 1000 ? "under 1" : (ms / 1000).toFixed(ms < 9950 ? 1 : 0)) + " s";
 
   // Families of open models, matched at the start of a word in the name. A
   // server picks its own names and nothing proves them, so this only sorts out
@@ -171,25 +165,45 @@ const isSealed = id => id.startsWith("tee/");
   // families here; until then their models are in the folded part.
   const OPEN = /(^|[^a-z])(deepseek|qwen|qwq|glm|kimi|minimax|llama|mistral|mixtral|ministral|magistral|devstral|codestral|gemma|gpt-oss|phi-?\d|nemotron|hermes|step-?\d|hunyuan|hy\d|ernie|olmo|granite|command-[ar]|seed-oss|ling-|ring-|inkling|mimo|exaone|falcon|smollm|yi-|internlm|internvl|starcoder|dolphin|lfm)/i;
 
-  // Models a reader can use now come first: answered, busy, not tested, no
-  // answer. Then more nodes, then the faster answer, then the name. Everything
-  // shown as "under 1 s" counts as equally fast, so rows do not swap on jitter.
+  // How often each model answered our prober in the last day, from the
+  // leaderboard's snapshot. One good answer says little: some models answer one
+  // time in two. Without this, or when it is old, the last answer decides.
+  const MIN_TESTS = 6, MIN_RATE = .5;
+  let rel = {};
+  async function reliability() {
+    try {
+      const r = await snapshot("ranking"), d = await r.json();
+      rel = d.models && Date.now() - new Date(d.updated) < PROBE_KEPT ? d.models : {};
+    } catch { rel = {}; }
+  }
+
+  // Models a reader can use now come first: answering, then busy. Then the more
+  // reliable, then more nodes, then the faster, then the name. Times shown as
+  // "under 1 s" count as equally fast, so rows do not swap on jitter.
   const TIER = { ok: 0, busy: 1, failed: 3 };
   function order(models) {
     const key = m => {
+      const h = Object.hasOwn(rel, m.id) ? rel[m.id] : null;
+      const rate = h && h.tests >= MIN_TESTS && Number.isFinite(h.rate) ? h.rate : null;
       const at = m.probe ? new Date(m.probe.at).getTime() : NaN;
       const state = isNaN(at) || Date.now() - at > PROBE_KEPT ? "" : m.probe.state;
-      const tier = !state ? 2 : state === "ok" && !Number.isFinite(m.probe.ms) ? 3 : TIER[state] ?? 3;
-      return { m, tier, ms: tier === 0 ? Math.max(m.probe.ms, 1000) : 0, fold: tier > 1 || !OPEN.test(m.id) };
+      // Two probes look at each model. One of them getting an answer is enough.
+      const up = h && h.up && Number.isFinite(h.ms);
+      const tier = up ? 0 : !state ? 2 : state === "ok" && !Number.isFinite(m.probe.ms) ? 3 : TIER[state] ?? 3;
+      const ms = tier === 0 ? (h && Number.isFinite(h.ms) ? h.ms : m.probe.ms) : 0;
+      const by = h && Array.isArray(h.by) ? h.by.filter(n => typeof n === "string") : [];
+      const fold = tier > 1 || !OPEN.test(m.id) || (rate !== null && rate < MIN_RATE);
+      return { m, h, rate, tier, ms, by, fold };
     };
-    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.m.nodes - a.m.nodes || a.ms - b.ms || a.m.id.localeCompare(b.m.id));
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || (b.rate ?? -1) - (a.rate ?? -1) ||
+      b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
   }
 
   const more = document.getElementById("models-more"), why = document.getElementById("models-why");
   let open = false;
   more.addEventListener("click", () => { open = !open; table(); });
 
-  function row(m) {
+  function row({ m, h, rate, tier, ms, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
     // Only the exception is marked. What sealing covers is on the docs page.
@@ -198,9 +212,15 @@ const isSealed = id => id.startsWith("tee/");
       a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
       name.append(" ", a);
     }
-    const nodes = tr.insertCell(); nodes.className = "n"; nodes.textContent = m.nodes;
-    const [text, dim] = answers(m.probe), time = tr.insertCell();
-    time.className = ("n " + dim).trim(); time.textContent = text;
+    if (by.length) {
+      const who = document.createElement("span");
+      who.className = "by"; who.textContent = "by " + by.join(", ");
+      name.append(who);
+    }
+    const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
+    cell(m.nodes, "wide");
+    cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
+    cell(tier === 0 ? seconds(ms) : tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer", tier === 0 ? "" : "dim");
     return tr;
   }
 
@@ -212,7 +232,7 @@ const isSealed = id => id.startsWith("tee/");
     more.setAttribute("aria-expanded", String(open));
     more.textContent = open ? "Show fewer" : "Show " + folded + " more";
     if (!rows.length) { message(emptyText()); return; }
-    tbody.replaceChildren(...rows.filter(r => open || !foldable || !r.fold).map(r => row(r.m)));
+    tbody.replaceChildren(...rows.filter(r => open || !foldable || !r.fold).map(row));
   }
 
   function freshness() {
@@ -223,7 +243,7 @@ const isSealed = id => id.startsWith("tee/");
 
   async function load() {
     try {
-      const r = await snapshot("network");
+      const [r] = await Promise.all([snapshot("network"), reliability()]);
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
       if (!Array.isArray(d.cells) || !Array.isArray(d.models)) throw new Error("bad data");
@@ -252,42 +272,75 @@ const isSealed = id => id.startsWith("tee/");
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
 })();
 
-// The ranking. /ranking.json is a list of sharers by credits earned, with a
+// The leaderboard. /ranking.json has one list of sharers per period, with a
 // display name only for those who linked a wallet, and no node ids or
-// addresses. Until a node publishes it the list is empty and the section
-// stays hidden.
+// addresses. Until it is published the section stays hidden. The rank is the
+// place by score, whatever column the list is sorted by.
 (() => {
-  const section = document.getElementById("ranking"), rows = document.getElementById("rank-rows");
-  const when = document.getElementById("rank-time");
-  const MAX_ROWS = 10, MAX_NAME = 60;
-  const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " B" : n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : Math.round(n).toLocaleString("en-US");
+  const $ = id => document.getElementById(id);
+  const section = $("leaderboard"), rows = $("lb-rows"), when = $("lb-time"), period = $("lb-period"), more = $("lb-more");
+  const heads = [...section.querySelectorAll("th[data-sort]")];
+  const SHORT = 10, MAX_NAME = 40, MAX_MODELS = 2;
+  const LABEL = { 1: "24H", 7: "7D", 30: "30D" };
+  const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(0) + "K" : String(Math.round(n));
+  const num = v => Number.isFinite(v) ? v : 0;
+  let data = null, days = null, sort = "score", down = true, open = false;
+
+  function row(x) {
+    const tr = document.createElement("tr");
+    tr.insertCell().textContent = x.rank;
+    const who = tr.insertCell(), name = document.createElement("span"), sub = document.createElement("span");
+    const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
+    const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
+    name.className = linked ? "who" : "who anon";
+    name.textContent = linked ? x.name.trim().slice(0, MAX_NAME) : "Unnamed";
+    sub.className = "what"; sub.title = models.join(", ");
+    sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
+    who.append(name, sub);
+    const cell = (text, wide) => { const c = tr.insertCell(); c.className = wide ? "n wide" : "n"; c.textContent = text; };
+    cell(num(x.nodes), true);
+    cell(num(x.hours).toFixed(1), true);
+    cell(num(x.score).toFixed(1));
+    cell(num(x.credits) ? compact(x.credits) : "");
+    return tr;
+  }
+
+  function draw() {
+    const all = (data.periods && data.periods[days]) || data.rows;
+    const list = (Array.isArray(all) ? all : []).filter(x => x && num(x.score) > 0)
+      .sort((a, b) => b.score - a.score).map((x, i) => ({ ...x, rank: i + 1 }));
+    list.sort((a, b) => (down ? 1 : -1) * (num(b[sort]) - num(a[sort])) || a.rank - b.rank);
+    for (const h of heads) {
+      if (h.dataset.sort === sort) h.setAttribute("aria-sort", down ? "descending" : "ascending"); else h.removeAttribute("aria-sort");
+    }
+    more.hidden = list.length <= SHORT;
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Show fewer" : "Show " + (list.length - SHORT) + " more";
+    rows.replaceChildren(...(open ? list : list.slice(0, SHORT)).map(row));
+    section.hidden = !list.length && period.hidden;
+  }
+
+  for (const h of heads) h.firstElementChild.addEventListener("click", () => {
+    down = h.dataset.sort === sort ? !down : true;
+    sort = h.dataset.sort;
+    draw();
+  });
+  more.addEventListener("click", () => { open = !open; draw(); });
+  period.addEventListener("change", () => { days = period.value; draw(); });
+
   async function load() {
     try {
       const r = await snapshot("ranking");
       if (!r.ok) throw new Error(r.status);
-      const d = await r.json();
-      // Verified rows rank by score (weighted hours a server answered our test
-      // requests); older rows only had credits.
-      const key = x => Number.isFinite(x.score) ? x.score : x.credits;
-      const list = (Array.isArray(d.rows) ? d.rows : []).filter(x => x && Number.isFinite(key(x)) && key(x) > 0)
-        .sort((a, b) => key(b) - key(a)).slice(0, MAX_ROWS);
-      if (!list.length) { section.hidden = true; return; }
-      rows.replaceChildren(...list.map((x, i) => {
-        const tr = document.createElement("tr");
-        tr.insertCell().textContent = i + 1;
-        const who = tr.insertCell(), name = typeof x.name === "string" ? x.name.trim().slice(0, MAX_NAME) : "";
-        const many = Number.isFinite(x.nodes) && x.nodes > 1 ? " (" + x.nodes + " nodes)" : "";
-        who.textContent = (name || "Unnamed node") + many;
-        if (Array.isArray(x.models)) who.title = x.models.join(", ");
-        if (!name) who.className = "anon";
-        const h = tr.insertCell(); h.className = "n";
-        h.textContent = Number.isFinite(x.score) ? x.score.toFixed(1) : "";
-        const c = tr.insertCell(); c.className = "n"; c.textContent = Number.isFinite(x.credits) && x.credits > 0 ? compact(x.credits) : "";
-        return tr;
-      }));
-      const t = d.updated ? new Date(d.updated) : null;
-      when.textContent = t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC." : "";
-      section.hidden = false;
+      data = await r.json();
+      const periods = Object.keys(data.periods || {});
+      if (!periods.includes(days)) days = String(data.days);
+      period.hidden = periods.length < 2;
+      period.replaceChildren(...periods.map(d => new Option(LABEL[d] || d + "D", d, false, d === days)));
+      const t = data.updated ? new Date(data.updated) : null;
+      when.textContent = (period.hidden ? "Last " + num(data.days) + " days. " : "") +
+        (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC." : "");
+      draw();
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }

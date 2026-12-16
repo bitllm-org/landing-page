@@ -48,29 +48,40 @@ prompt. The page says "sealed" for these models and must not say "verified". Sea
 
 The publisher also asks each model something short about every fifteen minutes and puts the result on
 the model as `probe: {at, state, ms}` (`scripts/network-probe.py` in the node repository). The page
-shows it as "Answers in", and shows "not tested" when there is none or it is over an hour old. A
+uses it to tell whether a model answers now, and shows "not tested" when there is none or it is over an hour old. A
 publisher that does not probe can write the key too: the cron keeps the newest probe it has seen for
 each model, and never replaces a snapshot with an older one. The page does
 not show `free` and `max`: each server states its own, and nothing checks them.
 
-## Ranking
+## Leaderboard
 
-The ranking takes the same way, from the `ranking` key. `~/bin/bitllm-ranking` on the maintainers'
+The leaderboard takes the same way, from the `ranking` key. `~/bin/bitllm-ranking` on the maintainers'
 ring host writes it every 10 minutes:
 
 ```json
-{ "updated": "2026-12-16T05:50:00Z", "days": 7, "basis": "verified",
-  "rows": [{ "name": "lyber/kimi-k3.1-pro-uncensored, ...", "models": ["..."], "nodes": 1,
-             "score": 42.5, "hours": 14.2, "credits": 9050334, "jobs": 812 }] }
+{ "updated": "2026-12-16T05:50:00Z", "days": 7, "basis": "verified", "rows": [],
+  "periods": { "7": [{ "name": "nimda", "linked": true, "models": ["..."], "nodes": 20,
+                       "score": 23.5, "hours": 7.8, "credits": 10607429, "jobs": 7091 }] } }
 ```
 
 A client-only prober node sends each server, one at a time (`X-Bitllm-Ask-Peer`), one short request
-per model. `score` is the hours in the last 7 days in which a server answered, weighted 1 to 3 by
-the size of the largest model that answered; the page ranks by it. `credits` and `jobs` are what
-receipts report and do not rank: receipts carry per-server client pseudonyms, so they cannot tell
-real use from a server paying itself. Servers that announce the same model set are one row
-(`nodes`), the maintainers' own servers and denied servers are left out, and the value holds no node
-ids or addresses.
+per model. A sharer earns a 10-minute window when any of their servers answered in it, so more nodes
+add nothing. `score` is those hours, weighted 1 to 3 by the size of the largest model that answered;
+the page ranks by it. `credits` and `jobs` are what receipts report and do not rank: receipts carry
+per-server client pseudonyms, so they cannot tell real use from a server paying itself.
+
+A sharer is the wallet a node is linked to, shown by its public display name (`linked`). Servers with
+no wallet are one sharer when they announce the same models. The maintainers' own servers and denied
+servers are left out, and the value holds no node ids or wallet or network addresses.
+
+The value also has `models`, for the model table: for each model, `rate` is the share of the runs in the
+last 24 hours in which any server answered for it (over `tests` runs), `ms` the median time, `up`
+whether it answered in the last run, and `by` the public display names behind it. The maintainers'
+servers are in this one. The page folds away a model under 50%, and falls back to the probe in
+`network.json` when this is over an hour old.
+
+`periods` has a list for 1, 7 and 30 days, each once there is more history than the period before it.
+The page shows the period menu when there are two or more. `rows` is the `days` list again.
 
 ## Editing
 
