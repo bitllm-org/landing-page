@@ -178,6 +178,13 @@ const isSealed = id => id.startsWith("tee/");
     } catch { rel = {}; }
   }
 
+  // The success rate we can be fairly sure of (Wilson lower bound, 95%), so that
+  // 8 of 8 in the first hour does not rank above 97 of 100 over a day.
+  function sure(rate, n) {
+    const z = 1.96, z2 = z * z;
+    return (rate + z2 / (2 * n) - z * Math.sqrt(rate * (1 - rate) / n + z2 / (4 * n * n))) / (1 + z2 / n);
+  }
+
   // Models a reader can use now come first: answering, then busy. Then the more
   // reliable, then more nodes, then the faster, then the name. Times shown as
   // "under 1 s" count as equally fast, so rows do not swap on jitter.
@@ -194,9 +201,9 @@ const isSealed = id => id.startsWith("tee/");
       const ms = tier === 0 ? (h && Number.isFinite(h.ms) ? h.ms : m.probe.ms) : 0;
       const by = h && Array.isArray(h.by) ? h.by.filter(n => typeof n === "string") : [];
       const fold = tier > 1 || !OPEN.test(m.id) || (rate !== null && rate < MIN_RATE);
-      return { m, h, rate, tier, ms, by, fold };
+      return { m, h, rate, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
     };
-    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || (b.rate ?? -1) - (a.rate ?? -1) ||
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.sure - a.sure ||
       b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
   }
 
@@ -230,12 +237,15 @@ const isSealed = id => id.startsWith("tee/");
       a.title = "Whoever runs the node cannot read your messages, the answers or what tool calls contain. Tool names and definitions stay readable.";
       name.append(" ", a);
     }
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    if (h && Array.isArray(h.day) && h.day.length === 24) sub.append(strip(h.day));
     if (by.length) {
       const who = document.createElement("span");
       who.className = "by"; who.textContent = "by " + by.join(", ");
-      name.append(who);
+      sub.append(who);
     }
-    if (h && Array.isArray(h.day) && h.day.length === 24) name.append(strip(h.day));
+    if (sub.firstChild) name.append(sub);
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
     cell(m.nodes, "wide");
     cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");

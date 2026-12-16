@@ -7,6 +7,15 @@
 <title>BitLLM: intelligence, person to person</title>
 <link rel="canonical" href="https://bitllm.org/">
 <meta name="description" content="People run open models on their own machines and share them with each other. BitLLM is the thread between them. One binary, MIT licensed, no company in the middle.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BitLLM">
+<meta property="og:title" content="BitLLM: intelligence, person to person">
+<meta property="og:description" content="People run open models on their own machines and share them with each other.">
+<meta property="og:url" content="https://bitllm.org/">
+<meta property="og:image" content="https://bitllm.org/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo-128.png">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Setup steps for AI agents">
@@ -66,13 +75,13 @@
   <p class="cap"><span id="map-note" aria-live="polite">Loading the live map...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
-      <thead><tr><th>Model</th><th class="wide">Nodes</th><th>Answered</th><th class="wide">Time</th><th>Speed</th></tr></thead>
+      <thead><tr><th>Model</th><th class="wide">Nodes</th><th>Answered</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Tokens a second over a 200 token answer, the wait included">Speed</th></tr></thead>
       <tbody id="map-models"><tr><td colspan="5">Loading...</td></tr></tbody>
     </table>
   </div>
   <button class="more-rows" id="models-more" type="button" aria-controls="map-models" aria-expanded="false" hidden>Show more</button>
-  <p class="small" id="models-why" hidden>The last rows are models that gave no answer just now or answered less than half of our tests, and names we do not recognize as an open model.</p>
-  <p class="small">Answered: how many of our short test requests, sent every 10 minutes for the last 24 hours, the model answered. The bars are those 24 hours, one bar an hour. Time: how long a short answer usually took. Speed: tokens a second over a 200 token answer, the wait included. Servers choose the names they announce, and nothing here proves that a model is what its name says.</p>
+  <p class="small" id="models-why" hidden>The last rows gave no answer just now, answered less than half of our tests, or have a name that is not a known open model.</p>
+  <p class="small">Answered: the share of our tests in the last 24 hours that got an answer, one bar an hour. Servers choose the names of their models, and nobody checks them. <a href="/docs/#map">How we test</a>.</p>
   <section id="leaderboard" hidden>
     <div class="lb-head">
       <h2>Leaderboard</h2>

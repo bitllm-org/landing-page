@@ -7,6 +7,15 @@
 <title>How BitLLM works</title>
 <link rel="canonical" href="https://bitllm.org/docs/">
 <meta name="description" content="How BitLLM works: first contact, the DHT, gossip, relays and hole punching, the request path, signed receipts, access, auditing, privacy, and model naming.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BitLLM">
+<meta property="og:title" content="How BitLLM works">
+<meta property="og:description" content="People run open models on their own machines and share them with each other.">
+<meta property="og:url" content="https://bitllm.org/docs/">
+<meta property="og:image" content="https://bitllm.org/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/logo-128.png">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Setup steps for AI agents">
@@ -57,7 +66,7 @@
     <h2 id="overview">Overview</h2>
     <p>Four loops run inside a serving node. A node that only uses the network runs the gateway and listens to gossip:</p>
     <ul>
-      <li><strong>Gossip.</strong> Every 10 seconds a serving node or public relay publishes an announce: version, the models it serves, free slots, queue depth, whether it can relay, and optionally a coarse location and weight hashes. Peers keep the latest announce for three periods, so a node that stops answering disappears from routing within about 35 seconds.</li>
+      <li><strong>Gossip.</strong> Every 10 seconds a serving node or public relay publishes an announce: version, the models it serves, free slots, queue depth, whether it can relay, and optionally a name, a coarse location and weight hashes. Peers keep the latest announce for three periods, so a node that stops answering disappears from routing within about 35 seconds.</li>
       <li><strong>DHT providers.</strong> A serving node records itself as a provider of each model it announces, under a key derived from the model name. It does so at start, when its models change, when a seed connects, when its own addresses change, and otherwise every 30 minutes. A record stays valid for 48 hours and the address in it for 24. A node that does not know a model's servers yet looks them up by name.</li>
       <li><strong>Upstream check.</strong> A serving node asks its local model server for <code>/models</code> before it announces. A stopped vLLM makes the node go quiet instead of advertising capacity it cannot use.</li>
       <li><strong>Gateway.</strong> The local HTTP server on <code>127.0.0.1:7778</code> accepts OpenAI and Anthropic requests, chooses a peer, and streams the answer back. It is the only part a user normally touches.</li>
@@ -79,12 +88,12 @@
       </table>
     </div>
 
-    <p>A <strong>serving node</strong> can be behind NAT or CGNAT. It does not need a public address or a port forward: it reserves a relay slot and, when the routers cooperate, upgrades to a direct connection. A <strong>public relay</strong> is any host that can accept inbound TCP and UDP on 4001. It needs no DNS record and no model: a bare <code>--public</code> relay works once the seeds run v0.5.0, because they forward an announce that lists no models. A <strong>seed</strong> is a public relay that is also named in <code>_dnsaddr.bootstrap.bitllm.org</code>, so a fresh install can find it without knowing anyone.</p>
+    <p>A <strong>serving node</strong> can be behind NAT or CGNAT. It does not need a public address or a port forward: it reserves a relay slot and, when the routers cooperate, upgrades to a direct connection. A <strong>public relay</strong> is any host that can accept inbound TCP and UDP on 4001. It needs no DNS record and no model: a bare <code>--public</code> relay is enough. A <strong>seed</strong> is a public relay that is also named in <code>_dnsaddr.bootstrap.bitllm.org</code>, so a fresh install can find it without knowing anyone.</p>
 
     <p>This split is deliberate. One seed is enough to join, but it must not be the only relay: relay capacity should grow with the number of public nodes, not with DNS edits. Every public node announces <code>relay=true</code>; NATed nodes add those peers to their autorelay candidate set alongside the seeds.</p>
 
     <h2 id="first-contact">First contact</h2>
-    <p>A node with no <code>--bootstrap</code> resolves <code>/dnsaddr/bootstrap.bitllm.org</code>. Each <code>dnsaddr=</code> TXT record at that name is one seed multiaddr, so seeds can be added or retired without a release. The production list currently names <code>seed1.bitllm.org</code> over TCP and QUIC. The node also carries the old <code>boot.bitllm.org</code> tunnel as a literal fallback for one more release. A <code>--bootstrap</code> value that names a peer directly is a <strong>join code</strong>; it works even when DNS does not.</p>
+    <p>A node with no <code>--bootstrap</code> resolves <code>/dnsaddr/bootstrap.bitllm.org</code>. Each <code>dnsaddr=</code> TXT record at that name is one seed multiaddr, so seeds can be added or retired without a release. The list names <code>seed1.bitllm.org</code> and <code>seed2.bitllm.org</code>, over TCP and QUIC. The node also carries the addresses of both, for a network where the name does not resolve. A <code>--bootstrap</code> value that names a peer directly is a <strong>join code</strong>; it works even when DNS does not.</p>
 
     <p>Two details matter at this step:</p>
     <ul>
@@ -100,7 +109,7 @@
     <h3>Gossip: who is online now</h3>
     <p>Every node subscribes to a libp2p pubsub topic, but not every node announces. A client-only node stays silent, a serving node publishes an announce every 10 seconds, and a public relay with no model publishes one that lists no models. The announce is small and unsigned beyond transport identity:</p>
     <pre><code>{
-  "v": "v0.5.0",
+  "v": "v0.8.19",
   "models": ["nvidia/GLM-5.3-Flash-NVFP4"],
   "free": 1, "max": 2, "q": 1,
   "relay": true,
@@ -113,7 +122,7 @@
     <h3>DHT: who serves this model, ever</h3>
     <p>Gossip may not have reached a node that just started, so every serving node also publishes a provider record under a key derived from the model name:</p>
     <pre><code>key = sha256("bitllm/model/" + model)</code></pre>
-    <p>The key keeps the exact model string, including case and slashes, so <code>nvidia/GLM-5.3-Flash-NVFP4</code> is a different key from <code>NVIDIA/GLM-5.3-Flash-NVFP4</code>. A client with no candidates for a model asks the DHT for its providers and connects to them; this is the cold-start path. Provider records are refreshed every two minutes and expire after a day, so an offline node eventually leaves the index.</p>
+    <p>The key keeps the exact model string, including case and slashes, so <code>nvidia/GLM-5.3-Flash-NVFP4</code> is a different key from <code>NVIDIA/GLM-5.3-Flash-NVFP4</code>. A client with no candidates for a model asks the DHT for its providers and connects to them; this is the cold-start path. Provider records are refreshed every 30 minutes and expire after 48 hours, so an offline node eventually leaves the index.</p>
 
     <p>The DHT stores routing and provider records, not model files and not inference results. It is a phone book, not a switchboard.</p>
 
@@ -140,7 +149,7 @@
       <li><strong>Retry or fail.</strong> If every attempt was busy, the gateway backs off, refreshes the candidate list, and tries again until its deadline. If nobody serves the name, it returns <code>503 no peer serves model X</code>. If every server refused, it returns the status they gave, with <code>all peers refused</code>. If everyone failed, it returns <code>502 all peers failed</code>.</li>
     </ol>
 
-    <p>Both OpenAI (<code>/v1/chat/completions</code>, <code>/v1/completions</code>) and Anthropic (<code>/v1/messages</code>) shapes are accepted. The gateway does not translate between them; it forwards the shape the client sent, so the serving upstream must support it. vLLM supports both.</p>
+    <p>Both OpenAI (<code>/v1/chat/completions</code>, <code>/v1/completions</code>) and Anthropic (<code>/v1/messages</code>) shapes are accepted. The gateway forwards the shape the client sent, so the serving upstream must support it; vLLM supports both. Only for a sealed model does it turn an Anthropic request into a chat request, on your machine, before sealing it.</p>
 
     <p>Queueing is per server, not global. A server orders waiting requests by access class first, then by arrival; a request's class improves one step every 20 seconds of waiting, never past the best class, and after that the longest wait goes first among equals. A full queue refuses immediately rather than accepting a place that does not exist.</p>
 
@@ -185,7 +194,6 @@
       <li>The receipt is gossiped. Any node can verify both signatures, recompute the credit (<code>prompt tokens / 4 + completion tokens</code>), and aggregate per server.</li>
     </ol>
     <p>Credits are a public count, not a token or a promise. They are self-reported: both signatures show what the two sides claim, not that the work happened, and a node's table depends on the receipts it has heard. A new node catches up from its bootstrap peers; a node accepts at most 120 receipts a minute per server and 600 overall from gossip, which bounds flooding. Receipts live in <code>~/.bitllm/receipts.jsonl</code>, and <code>GET /credits</code> returns the current table.</p>
-    <p>What counts toward future value is not decided yet. Self-dealing through fake clients, or serving a model other than the one named, is expected to be excluded when the rule is published.</p>
 
     <h2 id="access">Access</h2>
     <p>The beta is invite-only in the BitTorrent sense: no account is needed to try the network, and membership decides who gets a free slot first, not who can connect.</p>
@@ -228,8 +236,8 @@
         <thead><tr><th>what fails</th><th>what happens</th><th>what you see</th></tr></thead>
         <tbody>
           <tr><td>a seed is down</td><td>other DNS records still resolve; redial every 15 s</td><td>slower first contact, then normal</td></tr>
-          <tr><td>DNS does not resolve</td><td>fallback tunnel, then start alone</td><td>node prints its addresses; a join code can attach it</td></tr>
-          <tr><td>a serving node stops</td><td>announce expires in ~35 s; DHT record expires in a day</td><td>clients route elsewhere; cold lookups may still list it</td></tr>
+          <tr><td>DNS does not resolve</td><td>the seed addresses in the binary, then public nodes it knew before, then start alone</td><td>node prints its addresses; a join code can attach it</td></tr>
+          <tr><td>a serving node stops</td><td>announce expires in ~35 s; DHT record expires in 48 hours</td><td>clients route elsewhere; cold lookups may still list it</td></tr>
           <tr><td>an upstream stops</td><td>node stops announcing models; requests for your own model get <code>503</code> unless <code>--peer-fallback</code> is set</td><td><code>upstream ...: up=false</code> in the log</td></tr>
           <tr><td>every server is full</td><td>queueing, then retry until the client deadline</td><td><code>429 busy ...</code></td></tr>
           <tr><td>no server for a model</td><td>DHT lookup, then failure</td><td><code>503 no peer serves model X</code></td></tr>
@@ -250,7 +258,7 @@
     <pre><code>bitllm --public --port 4001 \
   --announce /ip4/203.0.113.11/tcp/4001 \
   --announce /ip4/203.0.113.11/udp/4001/quic-v1</code></pre>
-    <p><code>--public</code> is a public DHT server and relay that still joins the default seeds. It needs no model: a bare <code>--public</code> relay works once the seeds run v0.5.0. Add <code>--upstream URL</code> to serve a model as well. It needs no DNS record: NATed nodes discover it through its <code>relay=true</code> announce and add it to their relay candidates. This is how relay capacity grows without editing DNS.</p>
+    <p><code>--public</code> is a public DHT server and relay that still joins the default seeds. It needs no model: a bare <code>--public</code> relay is enough. Add <code>--upstream URL</code> to serve a model as well. It needs no DNS record: NATed nodes discover it through its <code>relay=true</code> announce and add it to their relay candidates. This is how relay capacity grows without editing DNS.</p>
 
     <h3>Keep a node running</h3>
     <p>Use a systemd unit (Linux) or a LaunchAgent (macOS) with restart-on-failure. Keep the data directory: it holds the peer identity, receipts, claims and quota state. A node that loses its data directory comes back as a new peer.</p>
@@ -264,7 +272,7 @@
     <h2 id="map">The map</h2>
     <p>Every node can produce an aggregate of the network at <code>GET /network</code>: counts per model, per version, and per ~156 km geohash cell, plus how many nodes did not declare a location. It contains no peer ids and no addresses.</p>
     <p>The map at bitllm.org is a snapshot of one node's <code>/network</code>, published by a GitHub workflow and served as <code>https://data.bitllm.org/network.json</code>. The landing Worker's one minute cron dispatches that workflow whenever the snapshot is more than three minutes old, so a new snapshot lands about every four minutes. The uploader never accepts inbound requests. The page fetches the snapshot every four minutes, and a snapshot past 15 minutes is marked stale. Counts are for serving nodes only, so a client-only node does not appear.</p>
-    <p>"Answered" and "Time" are measured. Every 10 minutes a node run by the maintainers sends each model on each server a short request, as any client would. "Answered" is the share of those rounds in the last 24 hours in which the model answered, "new" when there are fewer than six, and "Time" is the median for an answer of up to 16 tokens. "Speed" comes from one 200 token answer an hour: tokens divided by the whole time, the wait included. A second test, about every fifteen minutes, helps tell whether a model answers right now: "busy" means every server was full. Models under 50%, models with no answer, and names that are not a known open model are folded away. This is the view of one or two clients, and it does not prove that the model is the one its name promises. Free slots are in the snapshot but not on the page, because each server states its own and nothing checks them.</p>
+    <p>"Answered" and "Time" are measured. Every 10 minutes a node run by the maintainers sends each model on each server a short request, as any client would. "Answered" is the share of those rounds in the last 24 hours in which the model answered, "new" when there are fewer than six. The list puts the most reliable first and counts few tests as weaker evidence, so a perfect first hour does not beat a good day. "Time" is the median for an answer of up to 16 tokens. "Speed" comes from one 200 token answer an hour: tokens divided by the whole time, the wait included. A second test, about every fifteen minutes, helps tell whether a model answers right now: "busy" means every server was full. Models under 50%, models with no answer, and names that are not a known open model are folded away. This is the view of one or two clients, and it does not prove that the model is the one its name promises. Free slots are in the snapshot but not on the page, because each server states its own and nothing checks them.</p>
     <p>Only operators who passed <code>--location</code> are placed. The rest are counted in the "no location" bucket. Nothing is inferred from IP addresses.</p>
 
     <h3 id="leaderboard">The leaderboard</h3>

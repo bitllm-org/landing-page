@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-FILES="public/index.html public/home.js public/docs/index.html public/llms.txt public/llms-share.txt public/llms-reference.txt public/install.sh public/install.ps1"
+FILES="public/404.html public/index.html public/home.js public/docs/index.html public/llms.txt public/llms-share.txt public/llms-reference.txt public/install.sh public/install.ps1"
 for f in $FILES; do
   [ -s "$f" ] || { echo "check: $f is missing or empty" >&2; exit 1; }
 done
@@ -21,7 +21,7 @@ python3 - <<'PY'
 import pathlib, re, sys
 
 base = pathlib.Path("public")
-pages = [base / "index.html", base / "docs" / "index.html"]
+pages = [base / "index.html", base / "docs" / "index.html", base / "404.html"]
 missing = []
 for page in pages:
     html = page.read_text(encoding="utf-8")
