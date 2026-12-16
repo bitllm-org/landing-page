@@ -156,7 +156,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 4; td.textContent = text;
+    td.colSpan = 5; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -205,8 +205,12 @@ const isSealed = id => id.startsWith("tee/");
       const tier = up ? 0 : !state ? 2 : state === "ok" && !Number.isFinite(m.probe.ms) ? 3 : TIER[state] ?? 3;
       const ms = tier === 0 ? (h && Number.isFinite(h.ms) ? h.ms : m.probe.ms) : 0;
       const by = h && Array.isArray(h.by) ? h.by.filter(n => typeof n === "string") : [];
+      // Prefer the server's exact 2 hour share; older snapshots only have
+      // hourly buckets, so use the last two of those until the next publish.
+      const tail = h && Array.isArray(h.day) ? h.day.slice(-2).filter(Number.isFinite) : [];
+      const recent = h && Number.isFinite(h.recent) ? h.recent : tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : null;
       const fold = tier > 1 || !OPEN.test(m.id) || (rate !== null && rate < MIN_RATE);
-      return { m, h, rate, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
+      return { m, h, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
     };
     return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.sure - a.sure ||
       b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
@@ -232,7 +236,7 @@ const isSealed = id => id.startsWith("tee/");
     return s;
   }
 
-  function row({ m, h, rate, tier, ms, by }) {
+  function row({ m, h, rate, recent, tier, ms, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
     // Only the exception is marked. What sealing covers is on the docs page.
@@ -254,6 +258,7 @@ const isSealed = id => id.startsWith("tee/");
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
     cell(m.nodes, "wide");
     cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
+    cell(recent !== null ? Math.round(recent * 100) + "%" : "", recent === null || recent < MIN_RATE ? "dim" : "");
     const now = tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer";
     cell(tier === 0 ? seconds(ms) : "", "wide");
     return tr;

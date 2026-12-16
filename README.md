@@ -80,8 +80,9 @@ is stable but cannot be traced back to the node id, and `alias`, the prefix its 
 (`lyber/...`), leaving out prefixes that name a model's maker (`PUBLISHERS` in the script).
 
 The value also has `models`, for the model table: for each model, `rate` is the share of the runs in the
-last 24 hours in which any server answered for it (over `tests` runs), `ms` the median time, `tps` the
-median tokens a second of an hourly 200 token answer, `day` the share for each of the 24 hours, `up`
+last 24 hours in which any server answered for it (over `tests` runs), `recent` the share over the last
+2 hours, `ms` the median time, `tps` the median tokens a second of an hourly 200 token answer, `day`
+the share for each of the 24 hours, `up`
 whether it answered in the last run, and `by` the public display names behind it. The page folds away a model under 50%, and falls back to the probe in
 `network.json` when this is over an hour old.
 
