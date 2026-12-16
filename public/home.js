@@ -386,14 +386,19 @@ const isSealed = id => id.startsWith("tee/");
       period.hidden = periods.length < 2;
       period.replaceChildren(...periods.map(d => new Option(LABEL[d] || d + "D", d, false, d === days)));
       const t = data.updated ? new Date(data.updated) : null;
+      const age = t && !isNaN(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
       when.textContent = (period.hidden ? "Last " + num(data.days) + " days. " : "") +
-        (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC." : "");
+        (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC (" +
+          (age < 1 ? "just now" : age + " min ago") + ")." : "");
       draw();
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }
   }
-  load(); setInterval(load, 10 * 60000);
+  // The snapshot lands every 10 minutes; polling every 2 minutes keeps a tab
+  // that stays open from showing a snapshot that is up to 20 minutes old.
+  load();
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 2 * 60000);
 })();
 
 // The latest release, from GitHub. On any failure the version stays hidden
