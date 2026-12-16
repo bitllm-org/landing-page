@@ -42,6 +42,33 @@ Check: `serving` in the status lists NETWORK_NAME. Set `--concurrency` to how ma
 
 Use the service from step 5 of https://bitllm.org/llms.txt, and add the sharing flags to `ExecStart` (Linux), the `ProgramArguments` array (macOS) or `-Argument` of `New-ScheduledTaskAction` (Windows). `bitllm share off` stops taking requests while the node keeps running, and `bitllm share on` starts again.
 
+## Check it from outside
+
+`serving` in the local status only proves the node announced the model. It does not prove that a new user can reach it. A probe on a fresh node outside the user's network tests every model every few minutes and publishes the result. After starting, wait up to fifteen minutes, then read it:
+
+```sh
+curl -s https://data.bitllm.org/network.json | python3 -c "import sys,json; [print(m['id'], m['nodes'], m.get('probe')) for m in json.load(sys.stdin)['models'] if m['id']=='NETWORK_NAME']"
+```
+
+- `state: ok`: a fresh node got an answer. Done.
+- `state: busy`: reachable, but every slot was taken. Fine unless it stays busy all day.
+- `state: failed`, or the model is missing: new users cannot reach this host, even if nodes it is already connected to still get answers. First update (`bitllm update`, then restart), since older releases are harder to reach behind NAT. If it still fails, open TCP and UDP 4001 inbound (router port forward or the cloud firewall), or allow UPnP.
+
+When `nodes` is above 1, other hosts serve the same name and the result may come from one of them. Tell the user the model is not shared successfully until this shows `ok` or `busy`.
+
+## Stay current
+
+Keep auto-update on (the default): the node checks for a signed release every six hours and restarts into it when idle. Hosts on an old release are often the ones new users cannot reach. A node in Docker, under a package manager or on a read-only mount cannot replace its own binary: run `bitllm update` and restart it after each release instead (https://github.com/bitllm-org/bitllm/releases). `bitllm --version` prints what is running.
+
+## Serving from a TEE gateway
+
+If the upstream is an Attested Confidential Inference gateway, start with `--e2ee-only`. The node announces its models as sealed, clients list them as `tee/<model>`, and it serves only requests sealed to the TEE. Each client checks the attestation itself and refuses a build it does not accept with a 502, so:
+
+- Clients accept the builds a release lists. For Phala's gateway (`tee.redpill.ai`) they also accept a new build once its compose hash is on the gateway's app contract on Base, so a gateway update needs no BitLLM release. A new dstack OS image does need one: tell the maintainers before rolling one out (https://github.com/bitllm-org/bitllm/issues).
+- After any gateway change, run the outside check above again.
+- The node cannot read sealed requests, so it cannot judge abuse by content. Cap what strangers use instead: `--open-daily N --open-daily-hard` for all uninvited nodes together, `--new-daily N` for ids first seen today (rotating ids is the usual abuse), and `--deny PEER_ID` for known abusers. The maintainers share their current deny list privately on request.
+- `--quota-note "TEXT"` is added to every quota refusal: say where users can get more.
+
 ## Flags
 
 Useful flags: `--upstream-key KEY` if the server needs an API key (or set `BITLLM_UPSTREAM_KEY`, which keeps it out of the process list); `--max-tokens N` caps tokens per peer request (default 32768); `--free-daily N` sets a daily quota per member (default 0, no limit); `--open` also serves uninvited nodes on spare slots (`--open-slots N` caps their slots, `--open-daily N` caps their credits per UTC day). `--upstream-timeout D` is the longest the server may take to send response headers (default 10 minutes); a non-streaming answer sends them only after generating. `--allow PEER_ID` (repeatable) serves only the listed nodes and refuses all others; `--deny PEER_ID` (repeatable) refuses one node while everyone else is served as before, and on a v0.5.1+ client that refusal is permanent, so its gateway tries another server. `--attribution-log` writes one local line per countersigned receipt with the node id, address and token counts, never the prompt or the answer. `--ipv6=false` listens on IPv4 only: use it if the machine has a public IPv6 address and the user does not want the p2p port reachable from the internet (cost: IPv6-only peers cannot dial it directly, so more traffic goes through relays). `--e2ee-only` is for an upstream that is an Attested Confidential Inference gateway (a TEE): the node announces its models as sealed, clients list them as `tee/<model>`, and it serves only requests sealed to that TEE. `--weights NAME=HASH` states which weights the server loads (the hash comes from `bitllm hash-model DIR`). With a vLLM server, `--audit-serve` offers this node as an auditor for other nodes' spot checks (off by default); `--audit-every N` sets how many real requests pass between a client's spot checks (default 50). `--roots ADDR` replaces the root account, for private networks and tests. `--gateway ADDR` moves the gateway; if other machines can reach it, set `--gateway-key KEY` (or `BITLLM_GATEWAY_KEY`), and every request except the dashboard page must then carry the key as `Authorization: Bearer` or `x-api-key`. `--location LAT,LON` declares a coarse location for the live map at https://bitllm.org: only ask the user for this, never guess it; any point in their city is enough, and only a ~150 km cell is announced.
