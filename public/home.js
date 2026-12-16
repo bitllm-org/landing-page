@@ -156,7 +156,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 5; td.textContent = text;
+    td.colSpan = 4; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -236,7 +236,7 @@ const isSealed = id => id.startsWith("tee/");
     return s;
   }
 
-  function row({ m, h, rate, recent, tier, ms, by }) {
+  function row({ m, h, recent, tier, ms, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
     // Only the exception is marked. What sealing covers is on the docs page.
@@ -257,7 +257,6 @@ const isSealed = id => id.startsWith("tee/");
     if (sub.firstChild) name.append(sub);
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
     cell(m.nodes, "wide");
-    cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
     cell(recent !== null ? Math.round(recent * 100) + "%" : "", recent === null || recent < MIN_RATE ? "dim" : "");
     const now = tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer";
     cell(tier === 0 ? seconds(ms) : "", "wide");
