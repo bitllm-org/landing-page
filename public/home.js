@@ -22,13 +22,15 @@ document.addEventListener("click", e => {
 // release. In the snapshot the prefix is still only what a server says about
 // itself: the node that makes the snapshot checks no TEE. Each client checks
 // before every use, and sends nothing to a server that fails. So the page may
-// say "sealed", and must not say "verified".
+// say "encrypted", and must not say "verified", nor "private": the names of
+// tools and their definitions stay readable.
 const isSealed = id => id.startsWith("tee/");
 
 // Live map and table. Reads network.json, which the Worker's cron copies to R2.
 // The snapshot holds counts per model and per ~156 km cell, no peer ids or
 // addresses. Cells close on screen merge into one stitch.
 (() => {
+  const map = document.getElementById("map");
   const svg = document.getElementById("map-svg"), dots = document.getElementById("map-dots");
   const threads = document.getElementById("map-threads");
   const note = document.getElementById("map-note"), when = document.getElementById("map-time");
@@ -88,8 +90,12 @@ const isSealed = id => id.startsWith("tee/");
   }
 
   function draw() {
-    dots.replaceChildren(); threads.replaceChildren();
     if (!data) return;
+    // The map appears once enough nodes have declared a location to show a network.
+    const located = data.cells.reduce((n, c) => n + (c.nodes || 0), 0);
+    map.hidden = located < 10;
+    dots.replaceChildren(); threads.replaceChildren();
+    if (map.hidden) return;
     const u = unitPx(), fs = 11.5 / u;
     const ks = clusters(data.cells);
     // Threads between the places on the map are decoration: the snapshot says
@@ -177,6 +183,13 @@ const isSealed = id => id.startsWith("tee/");
     } catch { rel = {}; }
   }
 
+  // The success rate we can be fairly sure of (Wilson lower bound, 95%), so that
+  // 8 of 8 in the first hour does not rank above 97 of 100 over a day.
+  function sure(rate, n) {
+    const z = 1.96, z2 = z * z;
+    return (rate + z2 / (2 * n) - z * Math.sqrt(rate * (1 - rate) / n + z2 / (4 * n * n))) / (1 + z2 / n);
+  }
+
   // Models a reader can use now come first: answering, then busy. Then the more
   // reliable, then more nodes, then the faster, then the name. Times shown as
   // "under 1 s" count as equally fast, so rows do not swap on jitter.
@@ -193,9 +206,9 @@ const isSealed = id => id.startsWith("tee/");
       const ms = tier === 0 ? (h && Number.isFinite(h.ms) ? h.ms : m.probe.ms) : 0;
       const by = h && Array.isArray(h.by) ? h.by.filter(n => typeof n === "string") : [];
       const fold = tier > 1 || !OPEN.test(m.id) || (rate !== null && rate < MIN_RATE);
-      return { m, h, rate, tier, ms, by, fold };
+      return { m, h, rate, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
     };
-    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || (b.rate ?? -1) - (a.rate ?? -1) ||
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.sure - a.sure ||
       b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
   }
 
@@ -225,15 +238,19 @@ const isSealed = id => id.startsWith("tee/");
     // Only the exception is marked. What sealing covers is on the docs page.
     if (isSealed(m.id)) {
       const a = document.createElement("a");
-      a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "sealed";
+      a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "encrypted";
+      a.title = "Whoever runs the node cannot read your messages, the answers or what tool calls contain. Tool names and definitions stay readable.";
       name.append(" ", a);
     }
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    if (h && Array.isArray(h.day) && h.day.length === 24) sub.append(strip(h.day));
     if (by.length) {
       const who = document.createElement("span");
       who.className = "by"; who.textContent = "by " + by.join(", ");
-      name.append(who);
+      sub.append(who);
     }
-    if (h && Array.isArray(h.day) && h.day.length === 24) name.append(strip(h.day));
+    if (sub.firstChild) name.append(sub);
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
     cell(m.nodes, "wide");
     cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
@@ -292,7 +309,7 @@ const isSealed = id => id.startsWith("tee/");
 })();
 
 // The leaderboard. /ranking.json has one list of sharers per period, with a
-// display name for those who linked a wallet, a short handle for the others, and
+// name for those who chose one, a short handle for nodes with no wallet, and
 // no node ids or addresses. Until it is published the section stays hidden. The rank is the
 // place by score, whatever column the list is sorted by.
 (() => {
@@ -312,11 +329,12 @@ const isSealed = id => id.startsWith("tee/");
     const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
     const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
     name.className = linked ? "who" : "who anon";
-    // With no wallet: the prefix of the model names, if there is one, and a
-    // short handle that stays the same but does not lead to the node id.
+    // With no name: the prefix of the model names, if there is one. Anyone can
+    // choose any name, so a node with no wallet also shows a short handle, which
+    // stays the same but does not lead to the node id.
     const text = v => typeof v === "string" ? v.slice(0, MAX_NAME) : "";
     name.textContent = linked ? x.name.trim().slice(0, MAX_NAME) : text(x.alias) || text(x.id) || "Unnamed";
-    if (!linked && x.alias && x.id) {
+    if (x.id && name.textContent !== x.id) {
       const id = document.createElement("span");
       id.className = "id"; id.textContent = text(x.id);
       name.append(" ", id);

@@ -92,8 +92,9 @@ th:last-child, td:last-child { padding-right: 0; }
 #map-models td:first-child { font: .84rem/1.7 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
 .live th:nth-child(n+2), #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #map-models .dim { color: var(--soft); }
-#map-models .by { display: block; font: .8rem/1.5 var(--text); color: var(--soft); }
-.day { display: flex; align-items: flex-end; gap: 2px; height: 14px; margin: .25rem 0 .1rem; }
+#map-models .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .7rem; margin: .2rem 0 .1rem; }
+#map-models .by { font: .8rem/1.4 var(--text); color: var(--soft); }
+.day { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
 .day i { width: 4px; height: 2px; background: var(--stitch); }
 .day .all { height: 14px; background: var(--ink); }
 .day .most { height: 9px; background: var(--ink); }
@@ -117,7 +118,9 @@ th:last-child, td:last-child { padding-right: 0; }
 .lb .who { display: block; font-weight: 600; }
 .lb .anon { font-weight: 400; }
 .lb .id { font-size: .8rem; color: var(--soft); white-space: nowrap; }
-.lb .what { display: block; font: .76rem/1.5 var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+/* One line of models per sharer: the title attribute has them all. */
+.lb td:nth-child(2) { width: 100%; max-width: 0; }
+.lb .what { display: block; font: .76rem/1.5 var(--mono); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .links { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: .95rem; }
 .links li { margin: 0; }
