@@ -30,6 +30,7 @@ const isSealed = id => id.startsWith("tee/");
 // The snapshot holds counts per model and per ~156 km cell, no peer ids or
 // addresses. Cells close on screen merge into one stitch.
 (() => {
+  const map = document.getElementById("map");
   const svg = document.getElementById("map-svg"), dots = document.getElementById("map-dots");
   const threads = document.getElementById("map-threads");
   const note = document.getElementById("map-note"), when = document.getElementById("map-time");
@@ -89,8 +90,12 @@ const isSealed = id => id.startsWith("tee/");
   }
 
   function draw() {
-    dots.replaceChildren(); threads.replaceChildren();
     if (!data) return;
+    // The map appears once enough nodes have declared a location to show a network.
+    const located = data.cells.reduce((n, c) => n + (c.nodes || 0), 0);
+    map.hidden = located < 10;
+    dots.replaceChildren(); threads.replaceChildren();
+    if (map.hidden) return;
     const u = unitPx(), fs = 11.5 / u;
     const ks = clusters(data.cells);
     // Threads between the places on the map are decoration: the snapshot says

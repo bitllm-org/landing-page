@@ -65,14 +65,14 @@
   </details>
 
   <h2 id="network">The network right now</h2>
-  <div class="cloth">
+  <div class="cloth" id="map" hidden>
     <div class="land"></div>
     <svg id="map-svg" viewBox="0 0 360 150" role="img" aria-label="Map of the nodes sharing models now, by declared region">
       <g id="map-threads" aria-hidden="true"></g>
       <g id="map-dots"></g>
     </svg>
   </div>
-  <p class="cap"><span id="map-note" aria-live="polite">Loading the live map...</span> <span id="map-time"></span></p>
+  <p class="cap"><span id="map-note" aria-live="polite">Loading live data...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
       <thead><tr><th>Model</th><th class="wide">Nodes</th><th>Answered</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Tokens a second over a 200 token answer, the wait included">Speed</th></tr></thead>
