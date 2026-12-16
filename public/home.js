@@ -156,7 +156,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 5; td.textContent = text;
+    td.colSpan = 4; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -256,7 +256,6 @@ const isSealed = id => id.startsWith("tee/");
     cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
     const now = tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer";
     cell(tier === 0 ? seconds(ms) : "", "wide");
-    cell(tier !== 0 ? now : h && Number.isFinite(h.tps) ? Math.round(h.tps) + " tok/s" : "", tier === 0 ? "" : "dim");
     return tr;
   }
 
