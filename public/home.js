@@ -227,24 +227,30 @@ const isSealed = id => id.startsWith("tee/");
 (() => {
   const section = document.getElementById("ranking"), rows = document.getElementById("rank-rows");
   const when = document.getElementById("rank-time");
-  const MAX_ROWS = 10, MAX_NAME = 40;
+  const MAX_ROWS = 10, MAX_NAME = 60;
   const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + " B" : n >= 1e6 ? (n / 1e6).toFixed(1) + " M" : Math.round(n).toLocaleString("en-US");
   async function load() {
     try {
       const r = await snapshot("ranking");
       if (!r.ok) throw new Error(r.status);
       const d = await r.json();
-      const list = (Array.isArray(d.rows) ? d.rows : []).filter(x => x && Number.isFinite(x.credits) && x.credits > 0)
-        .sort((a, b) => b.credits - a.credits).slice(0, MAX_ROWS);
+      // Verified rows rank by score (weighted hours a server answered our test
+      // requests); older rows only had credits.
+      const key = x => Number.isFinite(x.score) ? x.score : x.credits;
+      const list = (Array.isArray(d.rows) ? d.rows : []).filter(x => x && Number.isFinite(key(x)) && key(x) > 0)
+        .sort((a, b) => key(b) - key(a)).slice(0, MAX_ROWS);
       if (!list.length) { section.hidden = true; return; }
       rows.replaceChildren(...list.map((x, i) => {
         const tr = document.createElement("tr");
         tr.insertCell().textContent = i + 1;
         const who = tr.insertCell(), name = typeof x.name === "string" ? x.name.trim().slice(0, MAX_NAME) : "";
-        who.textContent = name || "Unnamed node";
+        const many = Number.isFinite(x.nodes) && x.nodes > 1 ? " (" + x.nodes + " nodes)" : "";
+        who.textContent = (name || "Unnamed node") + many;
+        if (Array.isArray(x.models)) who.title = x.models.join(", ");
         if (!name) who.className = "anon";
-        const c = tr.insertCell(); c.className = "n"; c.textContent = compact(x.credits);
-        const j = tr.insertCell(); j.className = "n"; j.textContent = Number.isFinite(x.jobs) ? x.jobs.toLocaleString("en-US") : "";
+        const h = tr.insertCell(); h.className = "n";
+        h.textContent = Number.isFinite(x.score) ? x.score.toFixed(1) : "";
+        const c = tr.insertCell(); c.className = "n"; c.textContent = Number.isFinite(x.credits) && x.credits > 0 ? compact(x.credits) : "";
         return tr;
       }));
       const t = d.updated ? new Date(d.updated) : null;
