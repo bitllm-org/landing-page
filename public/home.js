@@ -150,7 +150,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 4; td.textContent = text;
+    td.colSpan = 5; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -203,6 +203,22 @@ const isSealed = id => id.startsWith("tee/");
   let open = false;
   more.addEventListener("click", () => { open = !open; table(); });
 
+  // One bar per hour of the last day, oldest first: full, part or no answers,
+  // and a dot for an hour with no test. It tells "was down once" from "flaky".
+  function strip(day) {
+    const s = document.createElement("span"), known = day.filter(Number.isFinite);
+    s.className = "day"; s.setAttribute("role", "img");
+    const n = known.filter(v => v >= .995).length;
+    s.title = "Answered every test in " + n + " of the last " + count(known.length, "hour", "hours") + " tested";
+    s.setAttribute("aria-label", s.title);
+    s.append(...day.map(v => {
+      const i = document.createElement("i");
+      i.className = !Number.isFinite(v) ? "" : v >= .995 ? "all" : v >= .5 ? "most" : v > 0 ? "few" : "none";
+      return i;
+    }));
+    return s;
+  }
+
   function row({ m, h, rate, tier, ms, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
@@ -217,10 +233,13 @@ const isSealed = id => id.startsWith("tee/");
       who.className = "by"; who.textContent = "by " + by.join(", ");
       name.append(who);
     }
+    if (h && Array.isArray(h.day) && h.day.length === 24) name.append(strip(h.day));
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
     cell(m.nodes, "wide");
     cell(rate !== null ? Math.round(rate * 100) + "%" : Object.keys(rel).length ? "new" : "", rate === null || rate < MIN_RATE ? "dim" : "");
-    cell(tier === 0 ? seconds(ms) : tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer", tier === 0 ? "" : "dim");
+    const now = tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer";
+    cell(tier === 0 ? seconds(ms) : "", "wide");
+    cell(tier !== 0 ? now : h && Number.isFinite(h.tps) ? Math.round(h.tps) + " tok/s" : "", tier === 0 ? "" : "dim");
     return tr;
   }
 
@@ -273,8 +292,8 @@ const isSealed = id => id.startsWith("tee/");
 })();
 
 // The leaderboard. /ranking.json has one list of sharers per period, with a
-// display name only for those who linked a wallet, and no node ids or
-// addresses. Until it is published the section stays hidden. The rank is the
+// display name for those who linked a wallet, a short handle for the others, and
+// no node ids or addresses. Until it is published the section stays hidden. The rank is the
 // place by score, whatever column the list is sorted by.
 (() => {
   const $ = id => document.getElementById(id);
@@ -293,7 +312,15 @@ const isSealed = id => id.startsWith("tee/");
     const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
     const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
     name.className = linked ? "who" : "who anon";
-    name.textContent = linked ? x.name.trim().slice(0, MAX_NAME) : "Unnamed";
+    // With no wallet: the prefix of the model names, if there is one, and a
+    // short handle that stays the same but does not lead to the node id.
+    const text = v => typeof v === "string" ? v.slice(0, MAX_NAME) : "";
+    name.textContent = linked ? x.name.trim().slice(0, MAX_NAME) : text(x.alias) || text(x.id) || "Unnamed";
+    if (!linked && x.alias && x.id) {
+      const id = document.createElement("span");
+      id.className = "id"; id.textContent = text(x.id);
+      name.append(" ", id);
+    }
     sub.className = "what"; sub.title = models.join(", ");
     sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
     who.append(name, sub);
