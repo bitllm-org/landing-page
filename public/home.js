@@ -22,8 +22,8 @@ document.addEventListener("click", e => {
 // release. In the snapshot the prefix is still only what a server says about
 // itself: the node that makes the snapshot checks no TEE. Each client checks
 // before every use, and sends nothing to a server that fails. So the page may
-// say "encrypted", and must not say "verified", nor "private": tool calls are
-// not encrypted.
+// say "encrypted", and must not say "verified", nor "private": the names of
+// tools and their definitions stay readable.
 const isSealed = id => id.startsWith("tee/");
 
 // Live map and table. Reads network.json, which the Worker's cron copies to R2.
@@ -227,7 +227,7 @@ const isSealed = id => id.startsWith("tee/");
     if (isSealed(m.id)) {
       const a = document.createElement("a");
       a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "encrypted";
-      a.title = "Whoever runs the node cannot read your messages or the answers. Tool calls are not covered.";
+      a.title = "Whoever runs the node cannot read your messages, the answers or what tool calls contain. Tool names and definitions stay readable.";
       name.append(" ", a);
     }
     if (by.length) {

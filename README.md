@@ -43,8 +43,9 @@ to be a node on the latest release.
 In the snapshot the prefix is a claim. The node that makes the snapshot checks no TEE, and any
 v0.7.0 node can say that it serves a model sealed. The check is each client's, before every use, and
 a server that fails it is sent nothing. So a false claim can appear on the map but cannot draw a
-prompt. The page says "encrypted" for these models and must not say "verified" or "private". Sealing covers message text and the answer, not tool definitions or tool calls
-(`SealChat` in `internal/aci/e2ee.go`), and the word "encrypted" links to the docs section that says so.
+prompt. The page says "encrypted" for these models and must not say "verified" or "private". With E2EE v2.1
+sealing covers message text, tool call arguments and the answer, not tool definitions or tool names
+(`internal/aci/e2ee.go`), and the word "encrypted" links to the docs section that says so.
 
 The publisher also asks each model something short about every fifteen minutes and puts the result on
 the model as `probe: {at, state, ms}` (`scripts/network-probe.py` in the node repository). The page
