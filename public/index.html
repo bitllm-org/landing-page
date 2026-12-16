@@ -66,13 +66,13 @@
   <p class="cap"><span id="map-note" aria-live="polite">Loading the live map...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
-      <thead><tr><th>Model</th><th class="wide">Nodes</th><th>Answered</th><th>Time</th></tr></thead>
-      <tbody id="map-models"><tr><td colspan="4">Loading...</td></tr></tbody>
+      <thead><tr><th>Model</th><th class="wide">Nodes</th><th>Answered</th><th class="wide">Time</th><th>Speed</th></tr></thead>
+      <tbody id="map-models"><tr><td colspan="5">Loading...</td></tr></tbody>
     </table>
   </div>
   <button class="more-rows" id="models-more" type="button" aria-controls="map-models" aria-expanded="false" hidden>Show more</button>
   <p class="small" id="models-why" hidden>The last rows are models that gave no answer just now or answered less than half of our tests, and names we do not recognize as an open model.</p>
-  <p class="small">Answered: how many of our short test requests, sent every 10 minutes for the last 24 hours, the model answered. Time: how long an answer usually took. Servers choose the names they announce, and nothing here proves that a model is what its name says.</p>
+  <p class="small">Answered: how many of our short test requests, sent every 10 minutes for the last 24 hours, the model answered. The bars are those 24 hours, one bar an hour. Time: how long a short answer usually took. Speed: tokens a second over a 200 token answer, the wait included. Servers choose the names they announce, and nothing here proves that a model is what its name says.</p>
   <section id="leaderboard" hidden>
     <div class="lb-head">
       <h2>Leaderboard</h2>
@@ -92,7 +92,7 @@
       </table>
     </div>
     <button class="more-rows" id="lb-more" type="button" aria-controls="lb-rows" aria-expanded="false" hidden>Show more</button>
-    <p class="small">Score is the hours in which a sharer's servers answered our own test requests, counted double or triple for larger models. More nodes do not add hours. To show a name here, link a wallet in your node's dashboard. The maintainers' own servers are left out. <span id="lb-time"></span></p>
+    <p class="small">Score is the hours in which a sharer's servers answered our own test requests, counted double or triple for larger models. More nodes do not add hours. Names in bold are linked to a wallet. The others come from the names of the models, or are a short code for the node. To show your own, link a wallet in your node's dashboard. The maintainers' own servers are left out. <span id="lb-time"></span></p>
     <p class="small">* Credits for the work that servers report. Anyone can raise this by sending requests to themselves, so it does not decide the rank.</p>
   </section>
 
