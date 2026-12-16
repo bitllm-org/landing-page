@@ -24,12 +24,22 @@ Which models the network serves changes by the hour as hosts join and leave, so 
 
 Names are `<model>[-<quant>][-<source>]`; the model part keeps the Hub id's case and slashes. One network name must mean one set of weights. If the server's id already is the right network name, do not pass `--model` at all.
 
+## Open the port
+
+Do this before you start the node. Without it, clients reach the node only through a relay, and new ones often cannot. It takes **both** steps: an open port alone changes nothing for a new client, because the node does not give out its public address by itself.
+
+1. Open TCP **and** UDP 4001 inbound: in the cloud provider's firewall or security group, in the host's own firewall, and on a router as a port forward. Ask the user before you change a firewall. With `--port N`, open N instead.
+2. Give the node its public address, with the two `--announce` flags in the command below. `curl -4 -s https://ifconfig.me/ip` prints the address.
+
+Only announce an address that stays the same and that accepts connections from outside. If the port cannot be opened (a home line behind carrier-grade NAT, no access to the router), leave both `--announce` flags out and tell the user: sharing still works through a relay, but many new clients will not get through.
+
 ## Start sharing
 
 Only one node runs per machine, so stop a node that is already running first (`pkill -x bitllm`):
 
 ```sh
-nohup bitllm --upstream http://127.0.0.1:PORT/v1 --concurrency 2 > ~/.bitllm.log 2>&1 &
+nohup bitllm --upstream http://127.0.0.1:PORT/v1 --concurrency 2 \
+  --announce /ip4/PUBLIC_IP/tcp/4001 --announce /ip4/PUBLIC_IP/udp/4001/quic-v1 > ~/.bitllm.log 2>&1 &
 until curl -sf http://127.0.0.1:7778/status > /dev/null; do sleep 1; done
 curl -s http://127.0.0.1:7778/status
 ```
@@ -40,21 +50,21 @@ Check: `serving` in the status lists NETWORK_NAME. Set `--concurrency` to how ma
 
 ## Keep it running
 
-Use the service from step 5 of https://bitllm.org/llms.txt, and add the sharing flags to `ExecStart` (Linux), the `ProgramArguments` array (macOS) or `-Argument` of `New-ScheduledTaskAction` (Windows). `bitllm share off` stops taking requests while the node keeps running, and `bitllm share on` starts again.
+Use the service from step 5 of https://bitllm.org/llms.txt, and add the sharing flags, the `--announce` ones included and written out in full, to `ExecStart` (Linux), the `ProgramArguments` array (macOS) or `-Argument` of `New-ScheduledTaskAction` (Windows). `bitllm share off` stops taking requests while the node keeps running, and `bitllm share on` starts again.
 
 ## Check it from outside
 
-`serving` in the local status only proves the node announced the model. It does not prove that a new user can reach it. A probe on a fresh node outside the user's network tests every model every few minutes and publishes the result. After starting, wait up to fifteen minutes, then read it:
+**The setup is not finished until this passes.** `serving` in the local status only proves the node announced the model. It does not prove that a new user can reach it. A probe on a fresh node outside the user's network tests every model about every fifteen minutes and publishes the result. Read it after fifteen minutes, then twice more, fifteen minutes apart, since a node that is hard to reach passes now and then. `at` in the result has to be newer each time:
 
 ```sh
 curl -s https://data.bitllm.org/network.json | python3 -c "import sys,json; [print(m['id'], m['nodes'], m.get('probe')) for m in json.load(sys.stdin)['models'] if m['id']=='NETWORK_NAME']"
 ```
 
-- `state: ok`: a fresh node got an answer. Done.
+- `state: ok`: a fresh node got an answer. Done when all three say `ok` or `busy`.
 - `state: busy`: reachable, but every slot was taken. Fine unless it stays busy all day.
-- `state: failed`, or the model is missing: new users cannot reach this host, even if nodes it is already connected to still get answers. First update (`bitllm update`, then restart), since older releases are harder to reach behind NAT. If it still fails, open TCP and UDP 4001 inbound (router port forward or the cloud firewall), or allow UPnP.
+- `state: failed`, or the model is missing: new users cannot reach this host, even if nodes it is already connected to still get answers. First update (`bitllm update`, then restart), since older releases are harder to reach behind NAT. Then check both steps of "Open the port": from another network, `nc -vz PUBLIC_IP 4001` must connect, and `addrs` in the local status must list the public address.
 
-When `nodes` is above 1, other hosts serve the same name and the result may come from one of them. Tell the user the model is not shared successfully until this shows `ok` or `busy`.
+When `nodes` is above 1, other hosts serve the same name and the result may come from one of them. Until the checks pass, tell the user that new clients cannot rely on this model yet.
 
 ## Stay current
 
