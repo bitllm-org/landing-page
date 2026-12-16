@@ -55,17 +55,22 @@ not show `free` and `max`: each server states its own, and nothing checks them.
 
 ## Ranking
 
-The ranking takes the same way, from the `ranking` key. Nothing writes that
-key yet, so the cron publishes an empty list and the page hides the section. The value a publisher
-writes is:
+The ranking takes the same way, from the `ranking` key. `~/bin/bitllm-ranking` on the maintainers'
+ring host writes it every 10 minutes:
 
 ```json
-{ "updated": "2026-11-30T22:08:00Z", "rows": [{ "name": "Mark", "credits": 320599602, "jobs": 13200 }] }
+{ "updated": "2026-12-16T05:50:00Z", "days": 7, "basis": "verified",
+  "rows": [{ "name": "lyber/kimi-k3.1-pro-uncensored, ...", "models": ["..."], "nodes": 1,
+             "score": 42.5, "hours": 14.2, "credits": 9050334, "jobs": 812 }] }
 ```
 
-One row per owner, as a node's `GET /credits` groups them. `name` is the display name of an account
-that linked a wallet, and is left out for a node that has not. The value holds no node ids and no
-addresses. The page shows the first ten rows by credits.
+A client-only prober node sends each server, one at a time (`X-Bitllm-Ask-Peer`), one short request
+per model. `score` is the hours in the last 7 days in which a server answered, weighted 1 to 3 by
+the size of the largest model that answered; the page ranks by it. `credits` and `jobs` are what
+receipts report and do not rank: receipts carry per-server client pseudonyms, so they cannot tell
+real use from a server paying itself. Servers that announce the same model set are one row
+(`nodes`), the maintainers' own servers and denied servers are left out, and the value holds no node
+ids or addresses.
 
 ## Editing
 
