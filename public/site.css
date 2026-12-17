@@ -1,4 +1,4 @@
-/* One stylesheet for the home page and the docs page. White cloth, indigo
+/* One stylesheet for the home page and the docs page. White cloth, blue
    thread, one red thread for what is live. A single column, system fonts for
    prose and code, and one bundled face (Poppins 600, 8 KB) for the headings.
    The public/_headers policy allows no inline styles, so everything is here. */
@@ -6,9 +6,9 @@
 
 :root {
   --paper: #fff;
-  --ink: #1d2f6f;
-  --soft: #51598a;
-  --stitch: #b9bfdc;
+  --ink: #1c3f94;
+  --soft: #4f64a3;
+  --stitch: #b6c3e6;
   --red: #d5382c;
   --head: "Poppins", "Avenir Next", "Century Gothic", "URW Gothic", sans-serif;
   --text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
@@ -31,6 +31,7 @@ a:hover { color: var(--red); }
 main { max-width: 46rem; margin: 0 auto; padding: 1.3rem 1.25rem 3rem; }
 .site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; font-size: .95rem; }
 .mark { margin-right: auto; font: 600 1.4rem/1.2 var(--head); text-decoration: none; }
+.mark img { width: 1.35em; height: 1.35em; margin-right: .4em; vertical-align: -.3em; }
 .site nav { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
 
 /* The second line of the headline is about 8.4 em wide: it never wraps. */
