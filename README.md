@@ -11,10 +11,10 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 |---|---|
 | `public/index.html`, `public/home.js` | the landing page and its script. The page is for two readers, someone who wants to use models and someone who wants to share one: why, one install line, a short section for each, then the live map, the models online with how many nodes serve each and how fast it answers, and the ranking. Everything else is on the docs page. The page reads without the script; the script adds the live data |
 | `public/docs/index.html` | the architecture page: discovery, connectivity, request path, receipts, audits, privacy |
-| `public/site.css` | the one stylesheet shared by both pages: white, indigo, one column. It no longer follows the dashboard's dark tokens |
+| `public/site.css` | the one stylesheet shared by both pages: white, blue, one column. It no longer follows the dashboard's dark tokens |
 | `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
 | `public/world.svg`, `public/stitch.svg` | the world outline and the one cross stitch the map is drawn with: the stylesheet tiles the stitch and cuts it to the land |
-| `public/favicon.svg`, `public/logo-128.png` | the mark, from [bitllm-org/branding](https://github.com/bitllm-org/branding) |
+| `public/favicon.svg`, `public/logo-128.png` | the mark: three lanes and one request crossing them to the server that answers, the red dot. The lanes echo the selvedge at the top of the page, and the red keeps its meaning, live. The header shows it beside the name. `logo-128.png` is the same drawing as a full square, because iOS rounds a touch icon's corners itself |
 | `public/llms.txt` | setup runbook for AI agents, served at https://bitllm.org/llms.txt. It covers one path only, using models from the network, and stays short: agents follow it from top to bottom |
 | `public/llms-share.txt`, `public/llms-reference.txt` | the same for sharing a model server, and the details a first setup does not need: errors, access rules, sealed models, local API |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
