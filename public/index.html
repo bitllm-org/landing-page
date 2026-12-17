@@ -87,11 +87,11 @@
     <p class="cap">Your node sends each request to the fastest server with a free slot, so a sharer that answers more often and faster gets more of the traffic.</p>
     <div class="tbl">
       <table class="cmp">
-        <thead><tr><th>Sharer</th><th title="Share of our tests in the last 24 hours that got an answer">Answered</th><th title="Tokens per second while writing a 200 token answer">Speed</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Tokens served to other people in the last 24 hours">Tokens</th></tr></thead>
+        <thead><tr><th>Sharer</th><th title="Share of our tests in the last 24 hours that got an answer">Answered</th><th title="Tokens per second while writing a 200 token answer">Speed</th><th class="wide" title="How long a short answer usually took">Time</th><th class="wide" title="Tokens served to other people in the last 24 hours">Tokens</th><th title="What the server says one node gets for free per day, in credits: one per answer token, a quarter per prompt token">Free / day</th></tr></thead>
         <tbody id="cmp-rows"></tbody>
       </table>
     </div>
-    <p class="small">Our tests over the last 24 hours. Speed depends on the model as much as on the server. Jiajun's own nodes serve for free and are left out. <a href="/docs/#map">How we test</a>.</p>
+    <p class="small">Our tests over the last 24 hours. Speed depends on the model as much as on the server. Free / day is what each server says it gives one node, and nothing checks it: + means it still serves on idle slots after that, idle only means it serves uninvited nodes only when idle, and ? is a server older than v0.8.21, which does not say. <a href="/docs/#map">How we test</a>.</p>
   </section>
   <section id="leaderboard" hidden>
     <div class="lb-head">
