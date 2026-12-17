@@ -175,6 +175,9 @@ const isSealed = id => id.startsWith("tee/");
   // leaderboard's snapshot. One good answer says little: some models answer one
   // time in two. Without this, or when it is old, the last answer decides.
   const MIN_TESTS = 6, MIN_RATE = .5;
+  // Above the fold only what has proven itself: enough tests over the day, most
+  // of them answered, and still answering in the last two hours.
+  const SHOW_RATE = .8;
   let rel = {};
   async function reliability() {
     try {
@@ -209,7 +212,7 @@ const isSealed = id => id.startsWith("tee/");
       // hourly buckets, so use the last two of those until the next publish.
       const tail = h && Array.isArray(h.day) ? h.day.slice(-2).filter(Number.isFinite) : [];
       const recent = h && Number.isFinite(h.recent) ? h.recent : tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : null;
-      const fold = tier > 1 || !OPEN.test(m.id) || (rate !== null && rate < MIN_RATE);
+      const fold = tier > 1 || !OPEN.test(m.id) || rate === null || rate < SHOW_RATE || (recent !== null && recent < MIN_RATE);
       return { m, h, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
     };
     return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.sure - a.sure ||
