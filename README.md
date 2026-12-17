@@ -60,33 +60,34 @@ The leaderboard takes the same way, from the `ranking` key. `~/bin/bitllm-rankin
 ring host writes it every 10 minutes:
 
 ```json
-{ "updated": "2026-12-16T05:50:00Z", "days": 7, "basis": "verified", "rows": [],
-  "periods": { "7": [{ "name": "nimda", "linked": true, "models": ["..."], "nodes": 20,
-                       "score": 23.5, "hours": 7.8, "credits": 10607429, "jobs": 7091 }] } }
+{ "updated": "2026-12-16T05:50:00Z", "days": 7, "basis": "tokens", "rows": [],
+  "periods": { "7": [{ "name": "nimda", "linked": true, "models": ["..."], "nodes": 28,
+                       "tokens": 23440000, "jobs": 7384 }] } }
 ```
 
-A client-only prober node sends each server, one at a time (`X-Bitllm-Ask-Peer`), one short request
-per model. A sharer earns a 10-minute window when any of their servers answered in it, so more nodes
-add nothing. `score` is those hours, weighted 1 to 3 by the size of the largest model that answered;
-the page ranks by it. `credits` and `jobs` are what receipts report and do not rank: receipts carry
-per-server client pseudonyms, so they cannot tell real use from a server paying itself.
+The page ranks by `tokens`: prompt and answer tokens added up from the signed receipts, with `jobs`
+receipts behind them, over `nodes` nodes that served in the period. A server can fake receipts by
+sending requests to itself, so the script reports a sharer with over 10M tokens in a day when 80% came
+from one client or when none of our tests got an answer. A person then decides, and puts the node id or
+wallet in `~/.local/state/bitllm-ranking/blocked.txt`, which takes it off the next list.
 
 A sharer is the wallet a node is linked to. Its name is the one its operator gave the node
-(`--name`, from v0.8.19), or the wallet's public display name; `linked` says that there is one. Servers with
-no wallet are one sharer when they announce the same models. The maintainers' own servers are one
+(`--name`, from v0.8.19), or the wallet's public display name; `linked` says that there is one. A node with
+no wallet is a sharer of its own. The maintainers' own servers are one
 sharer, named `BitLLM`. Denied servers are left out, and the value holds no node ids or wallet or network addresses. A sharer with no
 wallet has `id`, a handle such as `node-7f3a2` made from the node id with a secret key, so that it
 is stable but cannot be traced back to the node id, and `alias`, the prefix its model names share
 (`lyber/...`), leaving out prefixes that name a model's maker (`PUBLISHERS` in the script).
 
-The value also has `models`, for the model table: for each model, `rate` is the share of the runs in the
+The value also has `models`, for the model table. A client-only prober node sends each server, one at a
+time (`X-Bitllm-Ask-Peer`), one short request per model every 10 minutes. For each model, `rate` is the share of the runs in the
 last 24 hours in which any server answered for it (over `tests` runs), `recent` the share over the last
 2 hours, `ms` the median time, `tps` the median tokens a second of an hourly 200 token answer, `day`
 the share for each of the 24 hours, `up`
 whether it answered in the last run, and `by` the public display names behind it. The page folds away a model under 50%, and falls back to the probe in
 `network.json` when this is over an hour old.
 
-`periods` has a list for 1, 7 and 30 days, each once there is more history than the period before it.
+`periods` has a list for 1, 7 and 30 days.
 The page shows the period menu when there are two or more. `rows` is the `days` list again.
 
 ## Editing

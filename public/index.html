@@ -93,16 +93,14 @@
           <th>Rank</th>
           <th>Sharer</th>
           <th class="wide" data-sort="nodes"><button type="button">Nodes</button></th>
-          <th class="wide" data-sort="hours"><button type="button">Hours</button></th>
-          <th data-sort="score"><button type="button">Score</button></th>
-          <th data-sort="credits"><button type="button">Served*</button></th>
+          <th class="wide" data-sort="jobs"><button type="button">Requests</button></th>
+          <th data-sort="tokens"><button type="button">Tokens</button></th>
         </tr></thead>
         <tbody id="lb-rows"></tbody>
       </table>
     </div>
     <button class="more-rows" id="lb-more" type="button" aria-controls="lb-rows" aria-expanded="false" hidden>Show more</button>
-    <p class="small">Score: hours in which a sharer answered our test requests, times two or three for larger models. To name your node, start it with <code>--name</code>. <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
-    <p class="small">* What servers say about themselves. It does not affect the rank.</p>
+    <p class="small">Tokens served to other people, prompts and answers together, from signed receipts. Faking them gets a node taken off. To name your node, start it with <code>--name</code>. <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
   </section>
 
   <footer class="foot">

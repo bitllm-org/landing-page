@@ -276,9 +276,9 @@
     <p>Only operators who passed <code>--location</code> are placed. The rest are counted in the "no location" bucket. Nothing is inferred from IP addresses.</p>
 
     <h3 id="leaderboard">The leaderboard</h3>
-    <p>The same test requests rank the people who share. Each 10 minutes in which any server of a sharer answered adds to their hours, and the score counts those hours two or three times for larger models. More nodes do not add hours, so running twenty in front of one GPU gains nothing. The maintainers' own servers are the row named BitLLM, under the same rules; no one else can use that name.</p>
+    <p>The leaderboard ranks the people who share by the tokens they served to others, prompts and answers together, over the last 24 hours, 7 days or 30 days. People keep using a model that is good, fast and up, so that is what moves you up. All nodes linked to one wallet are one row. The maintainers' own servers are the row named BitLLM, under the same rules; no one else can use that name.</p>
+    <p>The numbers come from signed <a href="#receipts">receipts</a>. Both sides sign, but one person can hold both keys, so a receipt does not prove that the work happened. We look at sharers whose numbers seem odd, and take off anyone who sends requests to themselves to climb, or serves a different model than the one named.</p>
     <p>To choose your name, start the node with <code>--name ana-gpu</code> (v0.8.19 or newer): 2 to 32 letters, digits, spaces and <code>._-</code>. It goes out with the node's announce and shows up within about 10 minutes. No wallet is needed. A display name set when linking a wallet works too. Nobody checks names, so a node with no wallet also has a short code such as <code>node-7f3a2</code>, which tells two nodes with the same name apart. A node with no name is shown by the prefix its models share, as in <code>lyber/</code>, or by that code.</p>
-    <p>"Served" is the credits in signed receipts. Anyone can raise their own by sending requests to themselves, so it does not affect the rank.</p>
 
     <h2 id="reference">Reference</h2>
     <h3>Local API</h3>
