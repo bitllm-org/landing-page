@@ -345,18 +345,12 @@ const isSealed = id => id.startsWith("tee/");
     sub.className = "what"; sub.title = models.join(", ");
     sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
     who.append(name, sub);
+    const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = text; };
     // Our tests over the last 24 h, whatever the period: how it serves now.
-    const q = [];
-    if (Number.isFinite(x.rate)) q.push(Math.round(x.rate * 100) + "% answered");
-    if (Number.isFinite(x.tps)) q.push(Math.round(x.tps) + " tok/s");
-    if (q.length) {
-      const line = document.createElement("span");
-      line.className = "q"; line.textContent = q.join(" \u00b7 ");
-      who.append(line);
-    }
-    const cell = (text, wide) => { const c = tr.insertCell(); c.className = wide ? "n wide" : "n"; c.textContent = text; };
-    cell(num(x.nodes), true);
-    cell(num(x.jobs).toLocaleString("en-US"), true);
+    cell(Number.isFinite(x.rate) ? Math.round(x.rate * 100) + "%" : "", Number.isFinite(x.rate) && x.rate < .5 ? "dim" : "");
+    cell(Number.isFinite(x.tps) ? String(Math.round(x.tps)) : "");
+    const [free, stated] = freeText(x.terms);
+    cell(free, stated ? "wide" : "wide dim");
     cell(compact(num(x.tokens)));
     return tr;
   }
@@ -365,7 +359,8 @@ const isSealed = id => id.startsWith("tee/");
     const all = (data.periods && data.periods[days]) || data.rows;
     const list = (Array.isArray(all) ? all : []).filter(x => x && num(x.tokens) > 0)
       .sort((a, b) => b.tokens - a.tokens).map((x, i) => ({ ...x, rank: i + 1 }));
-    list.sort((a, b) => (down ? 1 : -1) * (num(b[sort]) - num(a[sort])) || a.rank - b.rank);
+    const val = x => Number.isFinite(x[sort]) ? x[sort] : (down ? -1 : Infinity);
+    list.sort((a, b) => (down ? 1 : -1) * (val(b) - val(a)) || a.rank - b.rank);
     for (const h of heads) {
       if (h.dataset.sort === sort) h.setAttribute("aria-sort", down ? "descending" : "ascending"); else h.removeAttribute("aria-sort");
     }
@@ -376,12 +371,6 @@ const isSealed = id => id.startsWith("tee/");
     section.hidden = !list.length && period.hidden;
   }
 
-  // Sharers side by side: how each did in our tests over the last 24 hours.
-  // The same rule for every sharer: those with test results are compared.
-  const cmp = $("compare"), cmpRows = $("cmp-rows");
-  const CMP_MAX = 8;
-  const pct = v => Math.round(v * 100) + "%";
-  const secs = ms => (ms < 1000 ? "under 1" : (ms / 1000).toFixed(ms < 9950 ? 1 : 0)) + " s";
   // What a server says one node gets for free each day, from its announce.
   function freeText(t) {
     if (!t || typeof t !== "object") return ["?", false];
@@ -389,41 +378,6 @@ const isSealed = id => id.startsWith("tee/");
     if (!t.open) return ["idle only", true];
     if (!(Number.isFinite(t.daily) && t.daily > 0)) return ["no limit", true];
     return [compact(t.daily) + (t.spare ? "+" : ""), true];
-  }
-
-  function compare(day) {
-    const list = (Array.isArray(day) ? day : []).filter(x => x && Number.isFinite(x.rate) && num(x.tokens) > 0)
-      .sort((a, b) => b.rate - a.rate || num(b.tps) - num(a.tps)).slice(0, CMP_MAX);
-    const timed = list.filter(x => Number.isFinite(x.tps));
-    const fastest = timed.length > 1 ? timed.reduce((a, b) => b.tps > a.tps ? b : a) : null;
-    cmpRows.replaceChildren(...list.map(x => {
-      const tr = document.createElement("tr"), who = tr.insertCell(), name = document.createElement("span");
-      const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
-      const text = v => typeof v === "string" ? v.slice(0, 40) : "";
-      name.className = "who"; name.textContent = linked ? x.name.trim().slice(0, 40) : text(x.alias) || text(x.id) || "Unnamed";
-      who.append(name);
-      if (x === fastest) {
-        const b = document.createElement("span");
-        b.className = "best"; b.textContent = "fastest";
-        who.append(b);
-      }
-      const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
-      if (models.length) {
-        const m = document.createElement("span");
-        m.className = "own"; m.textContent = models[0] + (models.length > 1 ? " +" + (models.length - 1) : "");
-        m.title = models.join(", ");
-        who.append(m);
-      }
-      const cell = (t, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = t; };
-      cell(pct(x.rate), x.rate < .5 ? "dim" : "");
-      cell(Number.isFinite(x.tps) ? Math.round(x.tps) + " tok/s" : "");
-      cell(Number.isFinite(x.ms) ? secs(x.ms) : "", "wide");
-      cell(compact(num(x.tokens)), "wide");
-      const [free, sure] = freeText(x.terms);
-      cell(free, sure ? "" : "dim");
-      return tr;
-    }));
-    cmp.hidden = list.length < 2;
   }
 
   for (const h of heads) h.firstElementChild.addEventListener("click", () => {
@@ -449,7 +403,6 @@ const isSealed = id => id.startsWith("tee/");
         (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC (" +
           (age < 1 ? "just now" : age + " min ago") + ")." : "");
       draw();
-      compare(data.periods && data.periods["1"]);
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }
