@@ -376,50 +376,43 @@ const isSealed = id => id.startsWith("tee/");
     section.hidden = !list.length && period.hidden;
   }
 
-  // Models that more than one sharer serves, each sharer on a row, so a reader
-  // sees who answers more often and faster, and a sharer sees where it stands.
-  const cmp = $("compare"), cmpList = $("cmp-list");
+  // Sharers side by side: how each did in our tests over the last 24 hours.
+  // Rows with no test results (the maintainer's free home nodes) are left out.
+  const cmp = $("compare"), cmpRows = $("cmp-rows");
+  const CMP_MAX = 8;
   const pct = v => Math.round(v * 100) + "%";
   const secs = ms => (ms < 1000 ? "under 1" : (ms / 1000).toFixed(ms < 9950 ? 1 : 0)) + " s";
-  function compare(fams) {
-    const out = [];
-    for (const [fam, list] of Object.entries(fams && typeof fams === "object" ? fams : {})) {
-      const rows = (Array.isArray(list) ? list : []).filter(r => r && typeof r.name === "string");
-      if (rows.length < 2) continue;
-      const timed = rows.filter(r => Number.isFinite(r.tps));
-      const fastest = timed.length > 1 ? timed.reduce((a, b) => b.tps > a.tps ? b : a) : null;
-      const h = document.createElement("h3");
-      h.textContent = fam;
-      const wrap = document.createElement("div"), table = document.createElement("table");
-      wrap.className = "tbl"; table.className = "cmp";
-      table.createTHead().innerHTML = '<tr><th>Sharer</th><th title="Share of our tests in the last 24 hours that got an answer">Answered</th><th title="Tokens per second while writing a 200 token answer">Speed</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Part of the tokens served for this model in the last 24 hours">Traffic</th></tr>';
-      const body = table.createTBody();
-      for (const r of rows) {
-        const tr = body.insertRow(), who = tr.insertCell(), name = document.createElement("span");
-        name.className = "who"; name.textContent = r.name.slice(0, 40);
-        who.append(name);
-        if (r === fastest) {
-          const b = document.createElement("span");
-          b.className = "best"; b.textContent = "fastest";
-          who.append(b);
-        }
-        if (r.common === false && typeof r.model === "string") {
-          const own = document.createElement("span");
-          own.className = "own"; own.textContent = "as " + r.model.slice(0, 120);
-          own.title = "Requests for " + fam + " do not reach this server.";
-          who.append(own);
-        }
-        const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = text; };
-        cell(Number.isFinite(r.rate) ? pct(r.rate) : "", num(r.rate) < .5 ? "dim" : "");
-        cell(Number.isFinite(r.tps) ? Math.round(r.tps) + " tok/s" : "");
-        cell(Number.isFinite(r.ms) ? secs(r.ms) : "", "wide");
-        cell(Number.isFinite(r.share) ? pct(r.share) : "");
+  function compare(day) {
+    const list = (Array.isArray(day) ? day : []).filter(x => x && Number.isFinite(x.rate) && num(x.tokens) > 0)
+      .sort((a, b) => b.rate - a.rate || num(b.tps) - num(a.tps)).slice(0, CMP_MAX);
+    const timed = list.filter(x => Number.isFinite(x.tps));
+    const fastest = timed.length > 1 ? timed.reduce((a, b) => b.tps > a.tps ? b : a) : null;
+    cmpRows.replaceChildren(...list.map(x => {
+      const tr = document.createElement("tr"), who = tr.insertCell(), name = document.createElement("span");
+      const linked = x.linked === true && typeof x.name === "string" && x.name.trim();
+      const text = v => typeof v === "string" ? v.slice(0, 40) : "";
+      name.className = "who"; name.textContent = linked ? x.name.trim().slice(0, 40) : text(x.alias) || text(x.id) || "Unnamed";
+      who.append(name);
+      if (x === fastest) {
+        const b = document.createElement("span");
+        b.className = "best"; b.textContent = "fastest";
+        who.append(b);
       }
-      wrap.append(table);
-      out.push(h, wrap);
-    }
-    cmpList.replaceChildren(...out);
-    cmp.hidden = !out.length;
+      const models = Array.isArray(x.models) ? x.models.filter(m => typeof m === "string") : [];
+      if (models.length) {
+        const m = document.createElement("span");
+        m.className = "own"; m.textContent = models[0] + (models.length > 1 ? " +" + (models.length - 1) : "");
+        m.title = models.join(", ");
+        who.append(m);
+      }
+      const cell = (t, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = t; };
+      cell(pct(x.rate), x.rate < .5 ? "dim" : "");
+      cell(Number.isFinite(x.tps) ? Math.round(x.tps) + " tok/s" : "");
+      cell(Number.isFinite(x.ms) ? secs(x.ms) : "", "wide");
+      cell(compact(num(x.tokens)));
+      return tr;
+    }));
+    cmp.hidden = list.length < 2;
   }
 
   for (const h of heads) h.firstElementChild.addEventListener("click", () => {
@@ -445,7 +438,7 @@ const isSealed = id => id.startsWith("tee/");
         (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC (" +
           (age < 1 ? "just now" : age + " min ago") + ")." : "");
       draw();
-      compare(data.compare);
+      compare(data.periods && data.periods["1"]);
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }

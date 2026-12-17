@@ -104,8 +104,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .more-rows { margin: 0 0 .8rem; padding: .5rem 0; border: 0; background: none; color: var(--ink); font: 600 .9rem var(--text); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .more-rows:hover { color: var(--red); }
 
-/* Same model, side by side */
-#compare h3 { margin: 1.3rem 0 .3rem; font: 600 .9rem/1.5 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+/* Sharers side by side */
 .cmp { margin-bottom: .4rem; }
 .cmp th:nth-child(n+2), .cmp .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp td:first-child { width: 100%; }
