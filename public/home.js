@@ -377,11 +377,20 @@ const isSealed = id => id.startsWith("tee/");
   }
 
   // Sharers side by side: how each did in our tests over the last 24 hours.
-  // Rows with no test results (the maintainer's free home nodes) are left out.
+  // The same rule for every sharer: those with test results are compared.
   const cmp = $("compare"), cmpRows = $("cmp-rows");
   const CMP_MAX = 8;
   const pct = v => Math.round(v * 100) + "%";
   const secs = ms => (ms < 1000 ? "under 1" : (ms / 1000).toFixed(ms < 9950 ? 1 : 0)) + " s";
+  // What a server says one node gets for free each day, from its announce.
+  function freeText(t) {
+    if (!t || typeof t !== "object") return ["?", false];
+    if (t.allow) return ["invite", true];
+    if (!t.open) return ["idle only", true];
+    if (!(Number.isFinite(t.daily) && t.daily > 0)) return ["no limit", true];
+    return [compact(t.daily) + (t.spare ? "+" : ""), true];
+  }
+
   function compare(day) {
     const list = (Array.isArray(day) ? day : []).filter(x => x && Number.isFinite(x.rate) && num(x.tokens) > 0)
       .sort((a, b) => b.rate - a.rate || num(b.tps) - num(a.tps)).slice(0, CMP_MAX);
@@ -409,7 +418,9 @@ const isSealed = id => id.startsWith("tee/");
       cell(pct(x.rate), x.rate < .5 ? "dim" : "");
       cell(Number.isFinite(x.tps) ? Math.round(x.tps) + " tok/s" : "");
       cell(Number.isFinite(x.ms) ? secs(x.ms) : "", "wide");
-      cell(compact(num(x.tokens)));
+      cell(compact(num(x.tokens)), "wide");
+      const [free, sure] = freeText(x.terms);
+      cell(free, sure ? "" : "dim");
       return tr;
     }));
     cmp.hidden = list.length < 2;

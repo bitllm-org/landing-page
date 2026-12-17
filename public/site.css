@@ -157,6 +157,8 @@ th:last-child, td:last-child { padding-right: 0; }
 
 @media (max-width: 600px) {
   .lb .wide, .live .wide, .cmp .wide { display: none; }
+  .cmp .best { display: block; margin-left: 0; }
+  .cmp th, .cmp td { padding-right: .55rem; }
   .lb th, .lb td { padding-right: .55rem; }
   .lb td:first-child, .lb th:first-child { width: 2.6rem; }
   .lb th:last-child, .lb td:last-child { padding-right: 0; }
