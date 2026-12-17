@@ -332,7 +332,10 @@ const isSealed = id => id.startsWith("tee/");
   const $ = id => document.getElementById(id);
   const section = $("leaderboard"), rows = $("lb-rows"), when = $("lb-time"), period = $("lb-period"), more = $("lb-more");
   const heads = [...section.querySelectorAll("th[data-sort]")];
-  const SHORT = 10, MAX_NAME = 40, MAX_MODELS = 2;
+  const MAX_NAME = 40, MAX_MODELS = 2;
+  // Sharers under this many tokens in the period are folded: a few thousand
+  // tokens say nothing yet. If nobody reaches it, the top few show.
+  const MIN_TOKENS = 10e6, FALLBACK = 5;
   const LABEL = { 1: "24H", 7: "7D", 30: "30D" };
   const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(0) + "K" : String(Math.round(n));
   const num = v => Number.isFinite(v) ? v : 0;
@@ -374,10 +377,12 @@ const isSealed = id => id.startsWith("tee/");
     for (const h of heads) {
       if (h.dataset.sort === sort) h.setAttribute("aria-sort", down ? "descending" : "ascending"); else h.removeAttribute("aria-sort");
     }
-    more.hidden = list.length <= SHORT;
+    const big = list.filter(x => num(x.tokens) >= MIN_TOKENS).length;
+    const shown = big || Math.min(list.length, FALLBACK);
+    more.hidden = list.length <= shown;
     more.setAttribute("aria-expanded", String(open));
-    more.textContent = open ? "Show fewer" : "Show " + (list.length - SHORT) + " more";
-    rows.replaceChildren(...(open ? list : list.slice(0, SHORT)).map(row));
+    more.textContent = open ? "Show fewer" : "Show " + (list.length - shown) + " more";
+    rows.replaceChildren(...(open ? list : list.slice(0, shown)).map(row));
     // Servers state their free terms from v0.8.21; until one does, no column.
     section.classList.toggle("no-free", !list.some(x => x.terms && typeof x.terms === "object"));
     section.hidden = !list.length && period.hidden;
