@@ -70,7 +70,7 @@ When `nodes` is above 1, other hosts serve the same name and the result may come
 
 ## Get paid for it (optional)
 
-A pool at https://api.bitllm.org sells tokens of the network's models for USDC, at the price each provider sets, and pays providers weekly on Ethereum. It is new and has little paid traffic. It lists only models whose exact weights are public on Hugging Face. If the user wants to sell, finish the outside check above, then follow https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md. Sharing for free keeps working as before.
+A pool at https://api.bitllm.org sells tokens of the network's models for USDC or ETH, at the price each provider sets, and pays providers weekly on Ethereum mainnet: in USDC, and in ETH for what buyers paid in ETH. It is new and has little paid traffic. It lists only models whose exact weights are public on Hugging Face. If the user wants to sell, finish the outside check above, then follow https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md. Sharing for free keeps working as before.
 
 ## Stay current
 

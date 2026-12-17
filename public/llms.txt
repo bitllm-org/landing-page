@@ -185,7 +185,7 @@ Say this, in the user's language and in a few lines:
 ## More
 
 - Share a model server: https://bitllm.org/llms-share.txt
-- Sell your model's tokens for USDC: https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md
+- Sell your model's tokens for USDC or ETH: https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md
 - Errors, access rules, sealed models, local API: https://bitllm.org/llms-reference.txt
 - How it works: https://bitllm.org/docs/
 - 中文说明: https://github.com/bitllm-org/bitllm/blob/main/README.zh.md
