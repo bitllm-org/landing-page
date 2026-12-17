@@ -372,10 +372,8 @@ const isSealed = id => id.startsWith("tee/");
     sub.className = "what"; sub.title = models.join(", ");
     sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
     who.append(name, sub);
-    const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = text; };
-    const [free] = freeText(x.terms);
-    cell(free, "free");
-    cell(compact(num(x.tokens)));
+    const tokens = tr.insertCell();
+    tokens.className = "n"; tokens.textContent = compact(num(x.tokens));
     return tr;
   }
 
@@ -394,18 +392,7 @@ const isSealed = id => id.startsWith("tee/");
     more.setAttribute("aria-expanded", String(open));
     more.textContent = open ? "Show fewer" : "Show " + (list.length - shown) + " more";
     rows.replaceChildren(...(open ? list : list.slice(0, shown)).map(row));
-    // Servers state their free terms from v0.8.21; until one does, no column.
-    section.classList.toggle("no-free", !list.some(x => x.terms && typeof x.terms === "object"));
     section.hidden = !list.length && period.hidden;
-  }
-
-  // What a server says one node gets for free each day, from its announce.
-  function freeText(t) {
-    if (!t || typeof t !== "object") return ["", false];
-    if (t.allow) return ["invite", true];
-    if (!t.open) return ["idle only", true];
-    if (!(Number.isFinite(t.daily) && t.daily > 0)) return ["no limit", true];
-    return [compact(t.daily) + (t.spare ? "+" : ""), true];
   }
 
   for (const h of heads) h.firstElementChild.addEventListener("click", () => {
