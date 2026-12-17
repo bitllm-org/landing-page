@@ -74,8 +74,9 @@ such as `claude-...`. A node id or wallet in `~/.local/state/bitllm-ranking/bloc
 
 A sharer is the wallet a node is linked to. Its name is the one its operator gave the node
 (`--name`, from v0.8.19), or the wallet's public display name; `linked` says that there is one. A node with
-no wallet is a sharer of its own. The maintainers' own servers are one
-sharer, named `BitLLM`. Denied servers are left out, and the value holds no node ids or wallet or network addresses. A sharer with no
+no wallet is a sharer of its own. The ring and the Mac Studio are one
+sharer, named `Jiajun` in the script (`OURS`): they are a person's nodes, not the project's. The script
+drops chosen names that look like `BitLLM`. Denied servers are left out, and the value holds no node ids or wallet or network addresses. A sharer with no
 wallet has `id`, a handle such as `node-7f3a2` made from the node id with a secret key, so that it
 is stable but cannot be traced back to the node id, and `alias`, the prefix its model names share
 (`lyber/...`), leaving out prefixes that name a model's maker (`PUBLISHERS` in the script).
@@ -85,7 +86,7 @@ time (`X-Bitllm-Ask-Peer`), one short request per model every 10 minutes. For ea
 last 24 hours in which any server answered for it (over `tests` runs), `recent` the share over the last
 2 hours, `ms` the median time, `tps` the median tokens a second of an hourly 200 token answer, `day`
 the share for each of the 24 hours, `up`
-whether it answered in the last run, and `by` the public display names behind it. The page folds away a model under 50%, and falls back to the probe in
+whether it answered in the last run, and `by` who serves it: the chosen name, else `alias`, else the `node-` handle. The page folds away a model under 50%, and falls back to the probe in
 `network.json` when this is over an hour old.
 
 `periods` has a list for 1, 7 and 30 days.
