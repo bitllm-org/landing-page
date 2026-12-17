@@ -117,6 +117,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .lb td:first-child, .lb th:first-child { width: 3rem; }
 .lb td:first-child { font-variant-numeric: tabular-nums; }
 .lb .dim { color: var(--soft); }
+.no-free .free { display: none; }
 .lb .n, .lb th[data-sort] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lb th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lb th button:hover { color: var(--red); }
