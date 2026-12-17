@@ -67,9 +67,10 @@ ring host writes it every 10 minutes:
 
 The page ranks by `tokens`: prompt and answer tokens added up from the signed receipts, with `jobs`
 receipts behind them, over `nodes` nodes that served in the period. A server can fake receipts by
-sending requests to itself, so the script reports a sharer with over 10M tokens in a day when 80% came
-from one client or when none of our tests got an answer. A person then decides, and puts the node id or
-wallet in `~/.local/state/bitllm-ranking/blocked.txt`, which takes it off the next list.
+sending requests to itself, so the script leaves some out by rule, for the maintainers' servers too: on
+a day with over 10M tokens, a client that made 80% or more of them; a sharer with over 10M tokens in
+24 hours that answered none of at least 20 tests, until it answers one; and models that are not open,
+such as `claude-...`. A node id or wallet in `~/.local/state/bitllm-ranking/blocked.txt` is left out too.
 
 A sharer is the wallet a node is linked to. Its name is the one its operator gave the node
 (`--name`, from v0.8.19), or the wallet's public display name; `linked` says that there is one. A node with
