@@ -83,10 +83,15 @@
   <p class="small" id="models-why" hidden>The last rows gave no answer just now, answered less than half of our tests, or have a name that is not a known open model.</p>
   <p class="small">Last 2h is the share of our tests in the last 2 hours that got an answer. Servers choose the names of their models, and nobody checks them. <a href="/docs/#map">How we test</a>.</p>
   <section id="compare" hidden>
-    <h2>Same model, side by side</h2>
-    <p class="cap">Your node sends each request to the fastest server with a free slot, so the server that answers more often and faster gets more of the traffic.</p>
-    <div id="cmp-list"></div>
-    <p class="small">The last 24 hours of our tests. Traffic is each sharer's part of the tokens served for this model. A server that adds its own prefix to the name, like <code>lyber/</code>, only gets requests for that exact name, and nothing checks that the servers in one table run the same weights. <a href="/docs/#map">How we test</a>.</p>
+    <h2>Sharers side by side</h2>
+    <p class="cap">Your node sends each request to the fastest server with a free slot, so a sharer that answers more often and faster gets more of the traffic.</p>
+    <div class="tbl">
+      <table class="cmp">
+        <thead><tr><th>Sharer</th><th title="Share of our tests in the last 24 hours that got an answer">Answered</th><th title="Tokens per second while writing a 200 token answer">Speed</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Tokens served to other people in the last 24 hours">Tokens</th></tr></thead>
+        <tbody id="cmp-rows"></tbody>
+      </table>
+    </div>
+    <p class="small">Our tests over the last 24 hours. Speed depends on the model as much as on the server. Jiajun's own nodes serve for free and are left out. <a href="/docs/#map">How we test</a>.</p>
   </section>
   <section id="leaderboard" hidden>
     <div class="lb-head">
