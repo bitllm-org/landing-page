@@ -249,16 +249,26 @@ const isSealed = id => id.startsWith("tee/");
     const sub = document.createElement("span");
     sub.className = "sub";
     if (h && Array.isArray(h.day) && h.day.length === 24) sub.append(strip(h.day));
-    if (by.length) {
+    const servers = h && Array.isArray(h.servers) ? h.servers.filter(x => x && typeof x.name === "string") : [];
+    if (by.length && servers.length < 2) {
       const who = document.createElement("span");
       who.className = "by"; who.textContent = "by " + by.join(", ");
       sub.append(who);
     }
     if (sub.firstChild) name.append(sub);
+    // Several sharers of one model: one line each, so they compare on the same model.
+    for (const x of servers) {
+      const line = document.createElement("span");
+      line.className = "srv";
+      const bits = [x.name.slice(0, 40), Number.isFinite(x.rate) ? Math.round(x.rate * 100) + "% answered" : ""];
+      if (Number.isFinite(x.tps)) bits.push(Math.round(x.tps) + " tok/s");
+      if (Number.isFinite(x.ms)) bits.push(seconds(x.ms));
+      line.textContent = bits.filter(Boolean).join(" \u00b7 ");
+      name.append(line);
+    }
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
-    cell(m.nodes, "wide");
     cell(recent !== null ? Math.round(recent * 100) + "%" : "", recent === null || recent < MIN_RATE ? "dim" : "");
-    const now = tier === 1 ? "busy" : tier === 2 ? "not tested" : "no answer";
+    cell(h && Number.isFinite(h.tps) ? String(Math.round(h.tps)) : "", "");
     cell(tier === 0 ? seconds(ms) : "", "wide");
     return tr;
   }
@@ -346,11 +356,8 @@ const isSealed = id => id.startsWith("tee/");
     sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
     who.append(name, sub);
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = text; };
-    // Our tests over the last 24 h, whatever the period: how it serves now.
-    cell(Number.isFinite(x.rate) ? Math.round(x.rate * 100) + "%" : "", Number.isFinite(x.rate) && x.rate < .5 ? "dim" : "");
-    cell(Number.isFinite(x.tps) ? String(Math.round(x.tps)) : "");
     const [free] = freeText(x.terms);
-    cell(free, "wide free");
+    cell(free, "free");
     cell(compact(num(x.tokens)));
     return tr;
   }
