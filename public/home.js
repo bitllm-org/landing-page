@@ -345,6 +345,15 @@ const isSealed = id => id.startsWith("tee/");
     sub.className = "what"; sub.title = models.join(", ");
     sub.textContent = models.slice(0, MAX_MODELS).join(", ") + (models.length > MAX_MODELS ? " +" + (models.length - MAX_MODELS) + " more" : "");
     who.append(name, sub);
+    // Our tests over the last 24 h, whatever the period: how it serves now.
+    const q = [];
+    if (Number.isFinite(x.rate)) q.push(Math.round(x.rate * 100) + "% answered");
+    if (Number.isFinite(x.tps)) q.push(Math.round(x.tps) + " tok/s");
+    if (q.length) {
+      const line = document.createElement("span");
+      line.className = "q"; line.textContent = q.join(" \u00b7 ");
+      who.append(line);
+    }
     const cell = (text, wide) => { const c = tr.insertCell(); c.className = wide ? "n wide" : "n"; c.textContent = text; };
     cell(num(x.nodes), true);
     cell(num(x.jobs).toLocaleString("en-US"), true);
@@ -365,6 +374,52 @@ const isSealed = id => id.startsWith("tee/");
     more.textContent = open ? "Show fewer" : "Show " + (list.length - SHORT) + " more";
     rows.replaceChildren(...(open ? list : list.slice(0, SHORT)).map(row));
     section.hidden = !list.length && period.hidden;
+  }
+
+  // Models that more than one sharer serves, each sharer on a row, so a reader
+  // sees who answers more often and faster, and a sharer sees where it stands.
+  const cmp = $("compare"), cmpList = $("cmp-list");
+  const pct = v => Math.round(v * 100) + "%";
+  const secs = ms => (ms < 1000 ? "under 1" : (ms / 1000).toFixed(ms < 9950 ? 1 : 0)) + " s";
+  function compare(fams) {
+    const out = [];
+    for (const [fam, list] of Object.entries(fams && typeof fams === "object" ? fams : {})) {
+      const rows = (Array.isArray(list) ? list : []).filter(r => r && typeof r.name === "string");
+      if (rows.length < 2) continue;
+      const timed = rows.filter(r => Number.isFinite(r.tps));
+      const fastest = timed.length > 1 ? timed.reduce((a, b) => b.tps > a.tps ? b : a) : null;
+      const h = document.createElement("h3");
+      h.textContent = fam;
+      const wrap = document.createElement("div"), table = document.createElement("table");
+      wrap.className = "tbl"; table.className = "cmp";
+      table.createTHead().innerHTML = '<tr><th>Sharer</th><th title="Share of our tests in the last 24 hours that got an answer">Answered</th><th title="Tokens per second while writing a 200 token answer">Speed</th><th class="wide" title="How long a short answer usually took">Time</th><th title="Part of the tokens served for this model in the last 24 hours">Traffic</th></tr>';
+      const body = table.createTBody();
+      for (const r of rows) {
+        const tr = body.insertRow(), who = tr.insertCell(), name = document.createElement("span");
+        name.className = "who"; name.textContent = r.name.slice(0, 40);
+        who.append(name);
+        if (r === fastest) {
+          const b = document.createElement("span");
+          b.className = "best"; b.textContent = "fastest";
+          who.append(b);
+        }
+        if (r.common === false && typeof r.model === "string") {
+          const own = document.createElement("span");
+          own.className = "own"; own.textContent = "as " + r.model.slice(0, 120);
+          own.title = "Requests for " + fam + " do not reach this server.";
+          who.append(own);
+        }
+        const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + (cls || "")).trim(); c.textContent = text; };
+        cell(Number.isFinite(r.rate) ? pct(r.rate) : "", num(r.rate) < .5 ? "dim" : "");
+        cell(Number.isFinite(r.tps) ? Math.round(r.tps) + " tok/s" : "");
+        cell(Number.isFinite(r.ms) ? secs(r.ms) : "", "wide");
+        cell(Number.isFinite(r.share) ? pct(r.share) : "");
+      }
+      wrap.append(table);
+      out.push(h, wrap);
+    }
+    cmpList.replaceChildren(...out);
+    cmp.hidden = !out.length;
   }
 
   for (const h of heads) h.firstElementChild.addEventListener("click", () => {
@@ -390,6 +445,7 @@ const isSealed = id => id.startsWith("tee/");
         (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC (" +
           (age < 1 ? "just now" : age + " min ago") + ")." : "");
       draw();
+      compare(data.compare);
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }

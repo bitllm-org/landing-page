@@ -82,6 +82,12 @@
   <button class="more-rows" id="models-more" type="button" aria-controls="map-models" aria-expanded="false" hidden>Show more</button>
   <p class="small" id="models-why" hidden>The last rows gave no answer just now, answered less than half of our tests, or have a name that is not a known open model.</p>
   <p class="small">Last 2h is the share of our tests in the last 2 hours that got an answer. Servers choose the names of their models, and nobody checks them. <a href="/docs/#map">How we test</a>.</p>
+  <section id="compare" hidden>
+    <h2>Same model, side by side</h2>
+    <p class="cap">Your node sends each request to the fastest server with a free slot, so the server that answers more often and faster gets more of the traffic.</p>
+    <div id="cmp-list"></div>
+    <p class="small">The last 24 hours of our tests. Traffic is each sharer's part of the tokens served for this model. A server that adds its own prefix to the name, like <code>lyber/</code>, only gets requests for that exact name, and nothing checks that the servers in one table run the same weights. <a href="/docs/#map">How we test</a>.</p>
+  </section>
   <section id="leaderboard" hidden>
     <div class="lb-head">
       <h2>Leaderboard</h2>
@@ -100,7 +106,7 @@
       </table>
     </div>
     <button class="more-rows" id="lb-more" type="button" aria-controls="lb-rows" aria-expanded="false" hidden>Show more</button>
-    <p class="small">Tokens served to other people, prompts and answers together, from signed receipts. Tokens that look faked do not count. To name your node, start it with <code>--name</code>. <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
+    <p class="small">Tokens served to other people, prompts and answers together, from signed receipts. Tokens that look faked do not count. The line under each sharer is how it did in our tests over the last 24 hours. To name your node, start it with <code>--name</code>. <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
   </section>
 
   <footer class="foot">
