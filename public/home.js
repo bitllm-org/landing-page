@@ -314,7 +314,7 @@ const isSealed = id => id.startsWith("tee/");
 // The leaderboard. /ranking.json has one list of sharers per period, with a
 // name for those who chose one, a short handle for nodes with no wallet, and
 // no node ids or addresses. Until it is published the section stays hidden. The rank is the
-// place by score, whatever column the list is sorted by.
+// place by tokens served, whatever column the list is sorted by.
 (() => {
   const $ = id => document.getElementById(id);
   const section = $("leaderboard"), rows = $("lb-rows"), when = $("lb-time"), period = $("lb-period"), more = $("lb-more");
@@ -323,7 +323,7 @@ const isSealed = id => id.startsWith("tee/");
   const LABEL = { 1: "24H", 7: "7D", 30: "30D" };
   const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(0) + "K" : String(Math.round(n));
   const num = v => Number.isFinite(v) ? v : 0;
-  let data = null, days = null, sort = "score", down = true, open = false;
+  let data = null, days = null, sort = "tokens", down = true, open = false;
 
   function row(x) {
     const tr = document.createElement("tr");
@@ -347,16 +347,15 @@ const isSealed = id => id.startsWith("tee/");
     who.append(name, sub);
     const cell = (text, wide) => { const c = tr.insertCell(); c.className = wide ? "n wide" : "n"; c.textContent = text; };
     cell(num(x.nodes), true);
-    cell(num(x.hours).toFixed(1), true);
-    cell(num(x.score).toFixed(1));
-    cell(num(x.credits) ? compact(x.credits) : "");
+    cell(num(x.jobs).toLocaleString("en-US"), true);
+    cell(compact(num(x.tokens)));
     return tr;
   }
 
   function draw() {
     const all = (data.periods && data.periods[days]) || data.rows;
-    const list = (Array.isArray(all) ? all : []).filter(x => x && num(x.score) > 0)
-      .sort((a, b) => b.score - a.score).map((x, i) => ({ ...x, rank: i + 1 }));
+    const list = (Array.isArray(all) ? all : []).filter(x => x && num(x.tokens) > 0)
+      .sort((a, b) => b.tokens - a.tokens).map((x, i) => ({ ...x, rank: i + 1 }));
     list.sort((a, b) => (down ? 1 : -1) * (num(b[sort]) - num(a[sort])) || a.rank - b.rank);
     for (const h of heads) {
       if (h.dataset.sort === sort) h.setAttribute("aria-sort", down ? "descending" : "ascending"); else h.removeAttribute("aria-sort");
@@ -386,14 +385,19 @@ const isSealed = id => id.startsWith("tee/");
       period.hidden = periods.length < 2;
       period.replaceChildren(...periods.map(d => new Option(LABEL[d] || d + "D", d, false, d === days)));
       const t = data.updated ? new Date(data.updated) : null;
+      const age = t && !isNaN(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
       when.textContent = (period.hidden ? "Last " + num(data.days) + " days. " : "") +
-        (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC." : "");
+        (t && !isNaN(t) ? "Updated " + t.toISOString().slice(0, 16).replace("T", " ") + " UTC (" +
+          (age < 1 ? "just now" : age + " min ago") + ")." : "");
       draw();
     } catch (e) {
       // Keep what is on the page; an empty section stays hidden.
     }
   }
-  load(); setInterval(load, 10 * 60000);
+  // The snapshot lands every 10 minutes; polling every 2 minutes keeps a tab
+  // that stays open from showing a snapshot that is up to 20 minutes old.
+  load();
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 2 * 60000);
 })();
 
 // The latest release, from GitHub. On any failure the version stays hidden

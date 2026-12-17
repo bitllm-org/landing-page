@@ -20,9 +20,9 @@ const STALE_MS = 3 * 60 * 1000;
 // The cache is per data centre, so it is a hint; a duplicate would only cost
 // one extra KV write, and the workflow serialises itself anyway.
 const LOCK = "https://bitllm.org/__dispatch-lock";
-// The ranking: sharers by credits earned. Whoever writes the `ranking` key
-// publishes { updated, rows: [{ name, credits, jobs }] }, with a name only for
-// an account that linked a wallet, and no node ids or addresses. Until
+// The ranking: sharers by tokens served. Whoever writes the `ranking` key
+// publishes { updated, rows: [{ name, tokens, jobs }] }, with a name only for
+// a sharer that chose one, and no node ids or addresses. Until
 // something writes it, this is what the page gets, and it hides the section.
 const NO_RANKING = JSON.stringify({ updated: null, rows: [] });
 
