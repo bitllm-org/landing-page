@@ -5,6 +5,7 @@
 This file is for an AI agent that sets BitLLM up for a user. It covers the common case: use models from the network. Follow the steps in order, run each check, and do not go past one that fails.
 
 - The user wants to share their own model server: do step 1, then follow https://bitllm.org/llms-share.txt.
+- The user wants to be paid for the tokens their model serves: the same two, then https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md.
 - Something fails, or you need access rules, sealed (`tee/`) models or the local API: https://bitllm.org/llms-reference.txt.
 
 ## Before you start: tell the user
@@ -184,6 +185,7 @@ Say this, in the user's language and in a few lines:
 ## More
 
 - Share a model server: https://bitllm.org/llms-share.txt
+- Sell your model's tokens for USDC: https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md
 - Errors, access rules, sealed models, local API: https://bitllm.org/llms-reference.txt
 - How it works: https://bitllm.org/docs/
 - 中文说明: https://github.com/bitllm-org/bitllm/blob/main/README.zh.md

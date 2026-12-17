@@ -68,6 +68,10 @@ curl -s https://data.bitllm.org/network.json | python3 -c "import sys,json; [pri
 
 When `nodes` is above 1, other hosts serve the same name and the result may come from one of them. Until the checks pass, tell the user that new clients cannot rely on this model yet.
 
+## Get paid for it (optional)
+
+A pool at https://api.bitllm.org sells tokens of the network's models for USDC, at the price each provider sets, and pays providers weekly on Ethereum. It is new and has little paid traffic. It lists only models whose exact weights are public on Hugging Face. If the user wants to sell, finish the outside check above, then follow https://github.com/bitllm-org/bitllm-gateway/blob/main/PROVIDERS.md. Sharing for free keeps working as before.
+
 ## Stay current
 
 Keep auto-update on (the default): the node checks for a signed release every six hours and restarts into it when idle. Hosts on an old release are often the ones new users cannot reach. A node in Docker, under a package manager or on a read-only mount cannot replace its own binary: run `bitllm update` and restart it after each release instead (https://github.com/bitllm-org/bitllm/releases). `bitllm --version` prints what is running.
