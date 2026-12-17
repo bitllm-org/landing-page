@@ -155,6 +155,7 @@ th:last-child, td:last-child { padding-right: 0; }
 
 @media (max-width: 600px) {
   .lb .wide, .live .wide { display: none; }
+  #map-models .price { white-space: normal; min-width: 4.2rem; }
   .lb th, .lb td { padding-right: .55rem; }
   .lb td:first-child, .lb th:first-child { width: 2.6rem; }
   .lb th:last-child, .lb td:last-child { padding-right: 0; }

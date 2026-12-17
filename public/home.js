@@ -156,7 +156,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 4; td.textContent = text;
+    td.colSpan = 5; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -250,6 +250,10 @@ const isSealed = id => id.startsWith("tee/");
     return s;
   }
 
+  // USD per million tokens, input / output, as "$0.005 / $0.25".
+  const usd = n => "$" + String(+n.toPrecision(2));
+  const price = p => p && Number.isFinite(p.in) && Number.isFinite(p.out) ? usd(p.in) + " / " + usd(p.out) : "";
+
   function row({ m, h, recent, tier, ms, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
@@ -277,13 +281,22 @@ const isSealed = id => id.startsWith("tee/");
       const bits = [x.name.slice(0, 40), Number.isFinite(x.rate) ? Math.round(x.rate * 100) + "% answered" : ""];
       if (Number.isFinite(x.tps)) bits.push(Math.round(x.tps) + " tok/s");
       if (Number.isFinite(x.ms)) bits.push(seconds(x.ms));
+      if (price(x.price)) bits.push(price(x.price));
       line.textContent = bits.filter(Boolean).join(" \u00b7 ");
       name.append(line);
     }
-    const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; };
+    const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; return c; };
     cell(recent !== null ? Math.round(recent * 100) + "%" : "", recent === null || recent < MIN_RATE ? "dim" : "");
     cell(h && Number.isFinite(h.tps) ? String(Math.round(h.tps)) : "", "");
     cell(tier === 0 ? seconds(ms) : "", "wide");
+    // Sold through the pool: what a buyer pays there. Else free from the network.
+    const p = h && price(h.price);
+    if (p) {
+      const c = cell("", "price"), a = document.createElement("a");
+      a.href = "https://api.bitllm.org/"; a.textContent = p;
+      a.title = "USD per million tokens, input / output, through the pool at api.bitllm.org" + (servers.length > 1 ? ", the lowest of its sharers" : "");
+      c.append(a);
+    } else cell("free", "dim");
     return tr;
   }
 
