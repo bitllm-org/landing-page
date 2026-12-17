@@ -71,13 +71,13 @@
   <p class="cap"><span id="map-note" aria-live="polite">Loading live data...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
-      <thead><tr><th>Model</th><th class="wide">Nodes</th><th title="Share of our test rounds in the last 2 hours that got an answer">Last 2h</th><th class="wide" title="How long a short answer usually took">Time</th></tr></thead>
+      <thead><tr><th>Model</th><th title="Share of our test rounds in the last 2 hours that got an answer">Last 2h</th><th title="Tokens per second once text starts, over the last 24 hours">tok/s</th><th class="wide" title="How long a short answer usually took to start">Time</th></tr></thead>
       <tbody id="map-models"><tr><td colspan="4">Loading...</td></tr></tbody>
     </table>
   </div>
   <button class="more-rows" id="models-more" type="button" aria-controls="map-models" aria-expanded="false" hidden>Show more</button>
   <p class="small" id="models-why" hidden>The last rows gave no answer just now, answered less than half of our tests, or have a name that is not a known open model.</p>
-  <p class="small">Last 2h: share of our test requests that got an answer. Servers name their own models. <a href="/docs/#map">How we test</a>.</p>
+  <p class="small">Last 2h: share of our test requests that got an answer. tok/s: speed once text starts. When several sharers serve a model, each has its own line. Servers name their own models. <a href="/docs/#map">How we test</a>.</p>
   <h2 id="share">Share a model</h2>
   <p>Point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server:</p>
   <div class="cmd">
@@ -102,16 +102,14 @@
         <thead><tr>
           <th>#</th>
           <th>Sharer</th>
-          <th data-sort="rate" title="Share of our tests in the last 24 hours that got an answer"><button type="button">Answered</button></th>
-          <th data-sort="tps" title="Tokens per second once text starts, in our tests over the last 24 hours"><button type="button">tok/s</button></th>
-          <th class="wide free" title="What the server says one node gets for free per day, in credits">Free / day</th>
+          <th class="free" title="What the server says one node gets for free per day, in credits">Free / day</th>
           <th data-sort="tokens"><button type="button">Tokens</button></th>
         </tr></thead>
         <tbody id="lb-rows"></tbody>
       </table>
     </div>
     <button class="more-rows" id="lb-more" type="button" aria-controls="lb-rows" aria-expanded="false" hidden>Show more</button>
-    <p class="small">Tokens served to others, from signed receipts; tokens that look faked do not count. Answered and speed come from our tests over the last 24 hours, the same for everyone.<span class="free"> Free / day is what each server says it gives one node (+: then on idle slots; blank: a version before v0.8.21, which does not say).</span> <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
+    <p class="small">Tokens served to others, from signed receipts; tokens that look faked do not count. Speed and uptime are per model, in the table above.<span class="free"> Free / day is what each server says it gives one node (+: then on idle slots; blank: a version before v0.8.21, which does not say).</span> <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
   </section>
 
   <footer class="foot">

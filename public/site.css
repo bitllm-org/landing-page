@@ -94,6 +94,7 @@ th:last-child, td:last-child { padding-right: 0; }
 #map-models .dim { color: var(--soft); }
 #map-models .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .7rem; margin: .2rem 0 .1rem; }
 #map-models .by { font: .8rem/1.4 var(--text); color: var(--soft); }
+#map-models .srv { display: block; font: .8rem/1.5 var(--text); color: var(--soft); }
 .day { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
 .day i { width: 4px; height: 2px; background: var(--stitch); }
 .day .all { height: 14px; background: var(--ink); }
