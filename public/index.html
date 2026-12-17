@@ -104,14 +104,14 @@
           <th>Sharer</th>
           <th data-sort="rate" title="Share of our tests in the last 24 hours that got an answer"><button type="button">Answered</button></th>
           <th data-sort="tps" title="Tokens per second once text starts, in our tests over the last 24 hours"><button type="button">tok/s</button></th>
-          <th class="wide" title="What the server says one node gets for free per day, in credits">Free / day</th>
+          <th class="wide free" title="What the server says one node gets for free per day, in credits">Free / day</th>
           <th data-sort="tokens"><button type="button">Tokens</button></th>
         </tr></thead>
         <tbody id="lb-rows"></tbody>
       </table>
     </div>
     <button class="more-rows" id="lb-more" type="button" aria-controls="lb-rows" aria-expanded="false" hidden>Show more</button>
-    <p class="small">Tokens served to others, from signed receipts; tokens that look faked do not count. Answered and speed come from our tests over the last 24 hours, the same for everyone. Free / day is what each server says it gives one node (+: then on idle slots; ?: older version). <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
+    <p class="small">Tokens served to others, from signed receipts; tokens that look faked do not count. Answered and speed come from our tests over the last 24 hours, the same for everyone.<span class="free"> Free / day is what each server says it gives one node (+: then on idle slots; blank: a version before v0.8.21, which does not say).</span> <a href="/docs/#leaderboard">How it works</a>. <span id="lb-time"></span></p>
   </section>
 
   <footer class="foot">

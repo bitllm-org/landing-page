@@ -349,8 +349,8 @@ const isSealed = id => id.startsWith("tee/");
     // Our tests over the last 24 h, whatever the period: how it serves now.
     cell(Number.isFinite(x.rate) ? Math.round(x.rate * 100) + "%" : "", Number.isFinite(x.rate) && x.rate < .5 ? "dim" : "");
     cell(Number.isFinite(x.tps) ? String(Math.round(x.tps)) : "");
-    const [free, stated] = freeText(x.terms);
-    cell(free, stated ? "wide" : "wide dim");
+    const [free] = freeText(x.terms);
+    cell(free, "wide free");
     cell(compact(num(x.tokens)));
     return tr;
   }
@@ -368,12 +368,14 @@ const isSealed = id => id.startsWith("tee/");
     more.setAttribute("aria-expanded", String(open));
     more.textContent = open ? "Show fewer" : "Show " + (list.length - SHORT) + " more";
     rows.replaceChildren(...(open ? list : list.slice(0, SHORT)).map(row));
+    // Servers state their free terms from v0.8.21; until one does, no column.
+    section.classList.toggle("no-free", !list.some(x => x.terms && typeof x.terms === "object"));
     section.hidden = !list.length && period.hidden;
   }
 
   // What a server says one node gets for free each day, from its announce.
   function freeText(t) {
-    if (!t || typeof t !== "object") return ["?", false];
+    if (!t || typeof t !== "object") return ["", false];
     if (t.allow) return ["invite", true];
     if (!t.open) return ["idle only", true];
     if (!(Number.isFinite(t.daily) && t.daily > 0)) return ["no limit", true];
