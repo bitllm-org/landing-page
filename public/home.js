@@ -175,9 +175,17 @@ const isSealed = id => id.startsWith("tee/");
   // leaderboard's snapshot. One good answer says little: some models answer one
   // time in two. Without this, or when it is old, the last answer decides.
   const MIN_TESTS = 6, MIN_RATE = .5;
-  // Above the fold only what has proven itself: enough tests over the day, most
-  // of them answered, and still answering in the last two hours.
-  const SHOW_RATE = .8;
+  // Above the fold only what a reader can count on now: enough tests, at least
+  // three in four answered over the last two hours, and at least half over the
+  // day. The two hours weigh more, so a model that had a bad morning but
+  // answers now is shown, and one that went down an hour ago is not.
+  const SHOW_RECENT = .75;
+  // Total parameters in billions when the name says them, as in qwen2.5:0.5b,
+  // llama-3.2-3b or qwen4-35b-a3b (the a3b is the active part, not the size).
+  // Models this small answer fast and always, so they would lead the list, but
+  // they are not what anyone comes to the network for: they go to the folded part.
+  const SMALL_B = 14;
+  const size = id => { const x = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)b(?![a-z0-9])/i.exec(id); return x ? parseFloat(x[1]) : null; };
   let rel = {};
   async function reliability() {
     try {
@@ -212,10 +220,13 @@ const isSealed = id => id.startsWith("tee/");
       // hourly buckets, so use the last two of those until the next publish.
       const tail = h && Array.isArray(h.day) ? h.day.slice(-2).filter(Number.isFinite) : [];
       const recent = h && Number.isFinite(h.recent) ? h.recent : tail.length ? tail.reduce((a, b) => a + b, 0) / tail.length : null;
-      const fold = tier > 1 || !OPEN.test(m.id) || rate === null || rate < SHOW_RATE || (recent !== null && recent < MIN_RATE);
-      return { m, h, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, fold };
+      const b = size(m.id), small = b !== null && b < SMALL_B;
+      const fold = tier > 1 || small || !OPEN.test(m.id) || rate === null || rate < MIN_RATE ||
+        (recent !== null ? recent < SHOW_RECENT : rate < SHOW_RECENT);
+      return { m, h, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, small, fold };
     };
-    return models.map(key).sort((a, b) => a.fold - b.fold || a.tier - b.tier || b.sure - a.sure ||
+    // In the folded part the small models come last, after the large ones that are only flaky.
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.small - b.small || a.tier - b.tier || b.sure - a.sure ||
       b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
   }
 

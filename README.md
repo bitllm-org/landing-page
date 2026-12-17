@@ -86,7 +86,7 @@ time (`X-Bitllm-Ask-Peer`), one short request per model every 10 minutes. For ea
 last 24 hours in which any server answered for it (over `tests` runs), `recent` the share over the last
 2 hours, `ms` the median time, `tps` the median tokens a second of an hourly 200 token answer, `day`
 the share for each of the 24 hours, `up`
-whether it answered in the last run, and `by` who serves it: the chosen name, else `alias`, else the `node-` handle. The page folds away a model under 50%, and falls back to the probe in
+whether it answered in the last run, and `by` who serves it: the chosen name, else `alias`, else the `node-` handle. The page folds away a model under 75% over `recent` or 50% over `rate`, and one whose name says it is under 14B, and falls back to the probe in
 `network.json` when this is over an hour old.
 
 `periods` has a list for 1, 7 and 30 days.
