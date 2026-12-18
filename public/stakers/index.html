@@ -12,7 +12,7 @@
 <meta property="og:title" content="BitLLM for Ethereum stakers">
 <meta property="og:description" content="Run a validator? Sign one message and get free tokens every day.">
 <meta property="og:url" content="https://bitllm.org/stakers/">
-<meta property="og:image" content="https://bitllm.org/card.png">
+<meta property="og:image" content="https://bitllm.org/stakers/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,12 +35,11 @@
   </header>
 
   <h1>Free tokens for Ethereum stakers.</h1>
-  <p>Run a validator and hold its withdrawal address? Sign one message and get up to 10 million tokens a day on an uncensored DeepSeek V4.1 Flash, for Claude Code or any OpenAI client.</p>
+  <p>Run a validator? Sign a message with its withdrawal address and get up to 10 million tokens a day of uncensored DeepSeek V4.1 Flash.</p>
 
   <section id="step-address">
-    <h2>Your withdrawal address</h2>
     <form id="check">
-      <label class="field" for="address">The 0x address your validator pays out to</label>
+      <label class="field" for="address">Your validator's withdrawal address</label>
       <div class="row">
         <input id="address" name="address" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="address-note">
         <button class="act" type="submit">Check</button>
@@ -55,26 +54,22 @@
       <pre id="message"></pre>
       <button class="copy" type="button">Copy</button>
     </div>
-    <p class="small">A text message only: no transaction, no approval, no gas. We never ask for a seed phrase or validator keys.</p>
-
-    <h3>In your browser</h3>
-    <p>MetaMask, Rabby and others, with a Ledger or Trezor behind them if you use one.</p>
     <div class="row" id="wallets"></div>
-
-    <h3>In your terminal</h3>
-    <p>Nothing connects to this site. With <a href="https://getfoundry.sh">Foundry</a>:</p>
-    <div class="cmd long">
-      <pre id="cast"></pre>
-      <button class="copy" type="button">Copy</button>
-    </div>
-    <p class="small">Trezor: <code>--trezor</code>. Keystore: <code>--account name</code>. Not the first address on the device: add <code>--mnemonic-index 1</code>, 2 and so on.</p>
-    <form id="paste">
-      <label class="field" for="signature">Signature</label>
-      <div class="row">
-        <input id="signature" name="signature" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="act" type="submit">Get key</button>
+    <details class="hand" id="terminal">
+      <summary>Sign in a terminal</summary>
+      <p>With <a href="https://getfoundry.sh">Foundry</a> and a Ledger. Trezor: <code>--trezor</code>. Keystore: <code>--account name</code>.</p>
+      <div class="cmd long">
+        <pre id="cast"></pre>
+        <button class="copy" type="button">Copy</button>
       </div>
-    </form>
+      <form id="paste">
+        <label class="field" for="signature">Signature</label>
+        <div class="row">
+          <input id="signature" name="signature" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="act" type="submit">Get key</button>
+        </div>
+      </form>
+    </details>
     <p class="status" id="sign-note" role="status"></p>
   </section>
 
@@ -84,7 +79,7 @@
       <pre id="key"></pre>
       <button class="copy" type="button">Copy</button>
     </div>
-    <p>Shown once, so save it now. Lost it? Sign again: the new key replaces this one.</p>
+    <p>Shown once. Lost it? Sign again for a new one.</p>
     <h3>Claude Code</h3>
     <div class="cmd">
       <pre id="claude"></pre>
@@ -98,20 +93,18 @@
   </section>
 
   <section>
-    <h2>Good to know</h2>
     <ul class="points">
-      <li>Who qualifies: the withdrawal address of an active validator, with up to 320 ETH staked in total. A Safe works. Rocket Pool minipools and EigenPods do not yet.</li>
-      <li>There is a daily limit for everyone together, first come, first served. It resets at 00:00 UTC.</li>
-      <li>Want more? <a href="https://api.bitllm.org/">Prepay in USDC or ETH</a> on the same key.</li>
-      <li>Not private: our gateway and the machine that answers can read your prompts. An automatic check on our own hardware reads them for abuse, and keeps an excerpt only when it finds some. We keep only a keyed hash of your address. Do not send secrets.</li>
-      <li>House rules: attacking systems you do not own, fraud and malware suspend the key for an hour, then for good. Sexual content involving minors, and taking real people's data, end it at once.</li>
-      <li>Nothing to install, and nothing to touch on your validator.</li>
+      <li>For up to 320 ETH staked. Safe works. Rocket Pool minipools and EigenPods do not yet.</li>
+      <li>Everyone shares a daily limit, first come, first served. Ends January 1.</li>
+      <li>Not private: an automatic check reads prompts for abuse. Attacks, fraud or other abuse end your key.</li>
     </ul>
-    <p>Prefer to let your agent do it? Paste this. You only sign.</p>
-    <div class="cmd prompt">
-      <pre>Get me a BitLLM key for Ethereum stakers by following https://api.bitllm.org/stakers, then set up my coding tool with it. Show me the message to sign and wait for my signature.</pre>
-      <button class="copy" type="button">Copy</button>
-    </div>
+    <details class="hand">
+      <summary>Let your agent do it</summary>
+      <div class="cmd prompt">
+        <pre>Get me a BitLLM key for Ethereum stakers by following https://api.bitllm.org/stakers, then set up my coding tool with it. Show me the message to sign and wait for my signature.</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </details>
   </section>
 
   <footer class="foot">
