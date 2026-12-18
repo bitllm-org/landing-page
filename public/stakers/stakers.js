@@ -1,6 +1,8 @@
 // The stakers page: check an address, sign a message with it, show the key.
 // The key stays in this page: it is not stored and not put in the URL.
 (() => {
+  // The gateway answers this page on bitllm.org only.
+  if (location.hostname === "www.bitllm.org") return location.replace("https://bitllm.org" + location.pathname + location.hash);
   const $ = (id) => document.getElementById(id);
   const api = document.querySelector("main").dataset.api;
   let claim = null; // { address, message, issued } of the address checked last
