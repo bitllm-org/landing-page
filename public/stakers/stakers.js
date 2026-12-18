@@ -1,11 +1,13 @@
-// The stakers page: check an address, sign a message with it, show the key.
+// The stakers page: check an address, sign a message with a wallet linked to it
+// (or offline with the address itself), show the key.
 // The key stays in this page: it is not stored and not put in the URL.
 (() => {
   // The gateway answers this page on bitllm.org only.
   if (location.hostname === "www.bitllm.org") return location.replace("https://bitllm.org" + location.pathname + location.hash);
   const $ = (id) => document.getElementById(id);
   const api = document.querySelector("main").dataset.api;
-  let claim = null; // { address, message, issued } of the address checked last
+  let claim = null; // the address checked last: { address, message, issued, signer }
+  let linked = null; // the same for a linked wallet, with tx
 
   const say = (id, text, bad) => {
     $(id).textContent = text;
@@ -28,10 +30,10 @@
   }
 
   async function check(address) {
-    claim = null;
-    $("step-sign").hidden = $("step-key").hidden = true;
-    say("sign-note", "");
-    $("signature").value = "";
+    claim = linked = null;
+    $("step-sign").hidden = $("step-key").hidden = $("linked").hidden = true;
+    for (const note of ["sign-note", "link-note", "wallet-note"]) say(note, "");
+    $("signature").value = $("tx").value = "";
     if (!/^0x[0-9a-f]{40}$/i.test(address)) {
       say("address-note", "That is not an Ethereum address: it starts with 0x and has 40 more characters.", true);
       return false;
@@ -45,23 +47,37 @@
     }
     claim = r;
     say("address-note", "Eligible: " + r.validators + (r.validators === 1 ? " active validator." : " active validators."));
-    $("message").textContent = r.message;
+    $("before").textContent = new Date(r.before).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
     $("cast").textContent = 'cast wallet sign --ledger "' + r.message + '"';
-    $("terminal").open = !wallets.size && !window.ethereum; // the only way left without a wallet
     $("step-sign").hidden = false;
     return true;
   }
 
-  async function send(signature) {
+  async function link(tx) {
     const c = claim;
+    linked = null;
+    $("linked").hidden = true;
+    say("wallet-note", "");
     if (!c) return;
-    say("sign-note", "Checking the signature...");
+    if (!/0x[0-9a-f]{64}/i.test(tx)) throw new Error("That is not a transaction: paste its hash or an Etherscan link to it.");
+    say("link-note", "Looking it up...");
+    const r = await call("/stakers?address=" + c.address + "&tx=" + encodeURIComponent(tx));
+    if (claim !== c) return;
+    linked = { ...r, tx };
+    say("link-note", "Linked. Sign with " + r.signer + ":");
+    $("linked-message").textContent = r.message;
+    $("linked").hidden = false;
+  }
+
+  async function send(c, signature, note) {
+    if (!c) return;
+    say(note, "Checking the signature...");
     const r = await call("/stakers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ address: c.address, issued: c.issued, signature: signature.trim() }),
+      body: JSON.stringify({ address: c.address, tx: c.tx, issued: c.issued, signature: signature.trim() }),
     });
-    say("sign-note", "");
+    say(note, "");
     $("key").textContent = r.key;
     $("claude").textContent = [
       "ANTHROPIC_BASE_URL=" + r.base_url,
@@ -77,16 +93,16 @@
   }
 
   async function signWith(provider) {
-    const c = claim;
+    const c = linked;
     if (!c) return;
-    say("sign-note", "Waiting for your wallet...");
+    say("wallet-note", "Waiting for your wallet...");
     const accounts = await provider.request({ method: "eth_requestAccounts" });
-    if (!accounts.some((a) => a.toLowerCase() === c.address.toLowerCase())) {
-      throw new Error("Your wallet is connected with another address. Switch it to " + c.address + " and try again.");
+    if (!accounts.some((a) => a.toLowerCase() === c.signer.toLowerCase())) {
+      throw new Error("Your wallet is connected with another address. Switch it to " + c.signer + " and try again.");
     }
     const hex = "0x" + Array.from(new TextEncoder().encode(c.message), (b) => b.toString(16).padStart(2, "0")).join("");
-    const signature = await provider.request({ method: "personal_sign", params: [hex, c.address] });
-    if (claim === c) await send(signature);
+    const signature = await provider.request({ method: "personal_sign", params: [hex, c.signer] });
+    if (linked === c) await send(c, signature, "wallet-note");
   }
 
   // One action at a time, and every failure ends up in the note next to it.
@@ -106,9 +122,10 @@
   };
 
   $("check").addEventListener("submit", run("address-note", () => check($("address").value.trim())));
+  $("link").addEventListener("submit", run("link-note", () => link($("tx").value.trim())));
   $("paste").addEventListener("submit", run("sign-note", () => {
     if (!$("signature").value.trim()) throw new Error("Paste the signature first.");
-    return send($("signature").value);
+    return send(claim, $("signature").value, "sign-note");
   }));
 
   // Wallets announce themselves (EIP-6963); older ones only set window.ethereum.
@@ -118,7 +135,7 @@
     if (!list.length) {
       const p = document.createElement("p");
       p.className = "small";
-      p.textContent = "No wallet found in this browser.";
+      p.textContent = "No wallet found in this browser. Open this page in your wallet's browser.";
       $("wallets").replaceChildren(p);
       return;
     }
@@ -127,7 +144,7 @@
       b.className = "act";
       b.type = "button";
       b.textContent = "Sign with " + w.name;
-      b.addEventListener("click", run("sign-note", () => signWith(w.provider)));
+      b.addEventListener("click", run("wallet-note", () => signWith(w.provider)));
       return b;
     }));
   };
