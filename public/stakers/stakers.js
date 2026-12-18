@@ -64,7 +64,7 @@
       "ANTHROPIC_BASE_URL=" + r.base_url,
       "ANTHROPIC_AUTH_TOKEN=" + r.key,
       "ANTHROPIC_MODEL=" + r.model,
-      "ANTHROPIC_SMALL_FAST_MODEL=" + r.model,
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL=" + r.model,
       "claude",
     ].join(" \\\n");
     $("openai").textContent = "Base URL: " + r.base_url + "/v1\nAPI key:  " + r.key + "\nModel:    " + r.model;
