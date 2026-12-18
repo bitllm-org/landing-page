@@ -178,3 +178,16 @@ th:last-child, td:last-child { padding-right: 0; }
 .hand summary { cursor: pointer; font: 600 1rem/1.3 var(--head); color: var(--soft); scroll-margin-top: 1rem; }
 .hand summary:hover { color: var(--red); }
 .hand[open] summary { margin-bottom: .8rem; color: var(--ink); }
+
+/* The stakers page: an address, a signature, a key. */
+.claim .prompt pre, .claim .long pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.claim h1 { font-size: min(2.9rem, calc((100vw - 2.5rem) / 8.4)); line-height: 1.08; }
+.field { display: block; margin-bottom: .3rem; font-size: .88rem; color: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .7rem; }
+.row input { flex: 1 1 17rem; min-width: 0; padding: .6rem .8rem; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: .95rem/1.4 var(--mono); font-variant-ligatures: none; }
+.row input::placeholder { color: var(--soft); opacity: 1; }
+.act { padding: .6rem 1.1rem; border: 2px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--paper); font: 600 .95rem/1.4 var(--text); cursor: pointer; }
+.act:hover { border-color: var(--red); background: var(--red); }
+.act:disabled { opacity: .5; cursor: default; }
+.status { min-height: 1.6em; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
+.status.bad { color: var(--red); }
