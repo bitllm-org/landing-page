@@ -47,6 +47,7 @@
     say("address-note", "Eligible: " + r.validators + (r.validators === 1 ? " active validator." : " active validators."));
     $("message").textContent = r.message;
     $("cast").textContent = 'cast wallet sign --ledger "' + r.message + '"';
+    $("terminal").open = !wallets.size && !window.ethereum; // the only way left without a wallet
     $("step-sign").hidden = false;
     return true;
   }
