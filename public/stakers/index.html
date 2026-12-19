@@ -38,8 +38,9 @@
   <p>Run a validator? Get up to 10 million tokens a day of uncensored DeepSeek V4.1 Flash. Your staking wallet stays offline.</p>
 
   <section id="step-address">
+    <h2><label for="address">1. Enter your withdrawal address</label></h2>
+    <p>Only the address. That wallet connects to nothing.</p>
     <form id="check">
-      <label class="field" for="address">Your validator's withdrawal address</label>
       <div class="row">
         <input id="address" name="address" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="address-note">
         <button class="act" type="submit">Check</button>
@@ -48,42 +49,52 @@
     <p class="status" id="address-note" role="status"></p>
   </section>
 
-  <section id="step-sign" hidden>
-    <h2>Keep that wallet offline</h2>
-    <p>Sign with another wallet. Paste a transaction from before <span id="before"></span> that links the two: your validator's deposit, or a transfer of 0.1 ETH or more between them.</p>
-    <form id="link">
-      <label class="field" for="tx">Transaction hash or Etherscan link</label>
-      <div class="row">
-        <input id="tx" name="tx" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="link-note">
-        <button class="act" type="submit">Continue</button>
-      </div>
-    </form>
-    <p class="status" id="link-note" role="status"></p>
-    <div id="linked" hidden>
-      <div class="cmd prompt">
-        <pre id="linked-message"></pre>
-        <button class="copy" type="button">Copy</button>
-      </div>
-      <div class="row" id="wallets"></div>
-      <p class="status" id="wallet-note" role="status"></p>
-    </div>
-
-    <details class="hand">
-      <summary>No such transaction? Sign offline</summary>
-      <p>Sign with the withdrawal address, without connecting it to this site. <a href="https://getfoundry.sh">Foundry</a> and a Ledger, or <code>--trezor</code>:</p>
-      <div class="cmd long">
-        <pre id="cast"></pre>
-        <button class="copy" type="button">Copy</button>
-      </div>
-      <form id="paste">
-        <label class="field" for="signature">Signature</label>
+  <section id="step-tx">
+    <h2><label for="tx">2. Paste an old transaction</label></h2>
+    <p>It links that address to your hot wallet: a transfer of 0.1 ETH or more between them, or your validator's deposit. From before <span id="before">December 18</span>.</p>
+    <div id="tx-body" hidden>
+      <form id="link">
         <div class="row">
-          <input id="signature" name="signature" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="act" type="submit">Get key</button>
+          <input id="tx" name="tx" type="text" placeholder="0x... or Etherscan link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="link-note">
+          <button class="act" type="submit">Continue</button>
         </div>
       </form>
+      <p class="status" id="link-note" role="status"></p>
+      <p class="small" id="find"><a id="etherscan" href="https://etherscan.io/" target="_blank" rel="noopener noreferrer">Find one on Etherscan</a></p>
+      <button class="more-rows" id="no-tx" type="button">No such transaction? Sign with the withdrawal address</button>
+    </div>
+  </section>
+
+  <section id="step-sign">
+    <h2>3. Sign with your hot wallet</h2>
+    <p>A text message. No transaction, no approval.</p>
+    <p class="small" id="no-wallet" hidden>No wallet found in this browser. Open this page in your wallet's app, or sign elsewhere and paste the signature.</p>
+    <div id="sign-body" hidden>
+      <p class="status" id="signer"></p>
+      <div class="row" id="wallets"></div>
       <p class="status" id="sign-note" role="status"></p>
-    </details>
+      <details class="hand" id="elsewhere">
+        <summary>Sign elsewhere and paste</summary>
+        <p>Sign exactly this text:</p>
+        <div class="cmd prompt">
+          <pre id="message"></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <p>Or with <a href="https://getfoundry.sh">Foundry</a> and a Ledger (<code>--trezor</code> works too):</p>
+        <div class="cmd long">
+          <pre id="cast"></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <form id="paste">
+          <label class="field" for="signature">Signature</label>
+          <div class="row">
+            <input id="signature" name="signature" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="act" type="submit">Get key</button>
+          </div>
+        </form>
+        <p class="status" id="paste-note" role="status"></p>
+      </details>
+    </div>
   </section>
 
   <section id="step-key" hidden>

@@ -182,6 +182,8 @@ th:last-child, td:last-child { padding-right: 0; }
 /* The stakers page: an address, a signature, a key. */
 .claim .prompt pre, .claim .long pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .claim h1 { font-size: min(2.9rem, calc((100vw - 2.5rem) / 8.4)); line-height: 1.08; }
+.claim .points { margin-top: 2.6rem; }
+.claim .more-rows { text-align: left; }
 .field { display: block; margin-bottom: .3rem; font-size: .88rem; color: var(--soft); }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .7rem; }
 .row input { flex: 1 1 17rem; min-width: 0; padding: .6rem .8rem; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: .95rem/1.4 var(--mono); font-variant-ligatures: none; }
