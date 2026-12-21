@@ -156,7 +156,7 @@ const isSealed = id => id.startsWith("tee/");
   const emptyText = () => data.updated ? "No model is online right now." : "No recent snapshot.";
   function message(text) {
     const tr = document.createElement("tr"), td = tr.insertCell();
-    td.colSpan = 5; td.textContent = text;
+    td.colSpan = 4; td.textContent = text;
     tbody.replaceChildren(tr);
   }
 
@@ -254,7 +254,43 @@ const isSealed = id => id.startsWith("tee/");
   const usd = n => "$" + String(+n.toPrecision(2));
   const price = p => p && Number.isFinite(p.in) && Number.isFinite(p.out) ? usd(p.in) + " / " + usd(p.out) : "";
 
-  function row({ m, h, recent, tier, ms, by }) {
+  // The state of one way in to a model: answering now and in at least three of
+  // four recent tests, answering but flaky, or not answering.
+  const STATE = { ok: "Answers now", some: "Some tests fail", down: "Not answering now" };
+  function state(st) {
+    if (!st) return null;
+    const share = Number.isFinite(st.recent) ? st.recent : Number.isFinite(st.rate) ? st.rate : null;
+    return st.up ? (share === null || share >= SHOW_RECENT ? "ok" : "some") : share > 0 ? "some" : "down";
+  }
+  // From the leaderboard's free and paid tests. A snapshot from before they were
+  // split has one set for both: it is the pool's when the model has a price.
+  // With no leaderboard, the map's own probe tells about the free way only.
+  function ways(m, h, tier) {
+    if (h && (h.free || h.paid)) return { free: state(h.free), paid: state(h.paid) };
+    const one = h ? state(h) : tier === 0 || (m.probe && m.probe.state === "ok") ? "ok" : tier === 1 ? "some" : tier === 3 ? "down" : null;
+    return h && h.price ? { free: null, paid: one } : { free: one, paid: null };
+  }
+  // A dot and a word: filled red when it answers now, half when it is flaky,
+  // an empty ring when it is down. A dash when the model has no such way in.
+  function way(td, st, text, cls, title) {
+    td.className = "way " + cls;
+    if (!text || !st) {
+      td.classList.add("none");
+      td.textContent = "\u2014";
+      td.title = cls === "free" ? "Not free on the network" : "Not sold through the pool";
+      return;
+    }
+    const dot = document.createElement("i");
+    dot.className = "dot " + st;
+    const t = document.createElement(cls === "paid" ? "a" : "span");
+    t.textContent = text;
+    if (cls === "paid") t.href = "https://api.bitllm.org/";
+    td.title = STATE[st] + (title ? ". " + title : cls === "free" ? ". Free from the network, within each server's own limits" : "");
+    td.classList.add(st);
+    td.append(dot, t);
+  }
+
+  function row({ m, h, tier, by }) {
     const tr = document.createElement("tr");
     const name = tr.insertCell(); name.textContent = m.id;
     // Only the exception is marked. What sealing covers is on the docs page.
@@ -286,17 +322,12 @@ const isSealed = id => id.startsWith("tee/");
       name.append(line);
     }
     const cell = (text, cls) => { const c = tr.insertCell(); c.className = ("n " + cls).trim(); c.textContent = text; return c; };
-    cell(recent !== null ? Math.round(recent * 100) + "%" : "", recent === null || recent < MIN_RATE ? "dim" : "");
-    cell(h && Number.isFinite(h.tps) ? String(Math.round(h.tps)) : "", "");
-    cell(tier === 0 ? seconds(ms) : "", "wide");
-    // Sold through the pool: what a buyer pays there. Else free from the network.
+    // Two ways in, each with its own state: free from the network, paid through the pool.
+    const { free, paid } = ways(m, h, tier);
     const p = h && price(h.price);
-    if (p) {
-      const c = cell("", "price"), a = document.createElement("a");
-      a.href = "https://api.bitllm.org/"; a.textContent = p;
-      a.title = "USD per million tokens, input / output, through the pool at api.bitllm.org" + (servers.length > 1 ? ", the lowest of its sharers" : "");
-      c.append(a);
-    } else cell("free", "dim");
+    way(tr.insertCell(), free, "Free", "free", null);
+    way(tr.insertCell(), p ? paid : null, p, "paid", p && ("USD per million tokens, input / output, at api.bitllm.org" + (servers.length > 1 ? ", the lowest of its sharers" : "")));
+    cell(h && Number.isFinite(h.tps) ? String(Math.round(h.tps)) : "", "tps");
     return tr;
   }
 
