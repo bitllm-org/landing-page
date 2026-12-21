@@ -185,7 +185,8 @@ const isSealed = id => id.startsWith("tee/");
   // Models this small answer fast and always, so they would lead the list, but
   // they are not what anyone comes to the network for: they go to the folded part.
   const SMALL_B = 14;
-  const size = id => { const x = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)b(?![a-z0-9])/i.exec(id); return x ? parseFloat(x[1]) : null; };
+  // Millions count too, as in SmolLM2-135M: 0.135B.
+  const size = id => { const x = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)([bm])(?![a-z0-9])/i.exec(id); return x ? parseFloat(x[1]) / (x[2].toLowerCase() === "m" ? 1000 : 1) : null; };
   let rel = {};
   async function reliability() {
     try {
@@ -270,8 +271,8 @@ const isSealed = id => id.startsWith("tee/");
     const one = h ? state(h) : tier === 0 || (m.probe && m.probe.state === "ok") ? "ok" : tier === 1 ? "some" : tier === 3 ? "down" : null;
     return h && h.price ? { free: null, paid: one } : { free: one, paid: null };
   }
-  // A dot and a word: filled red when it answers now, half when it is flaky,
-  // an empty ring when it is down. A dash when the model has no such way in.
+  // A dot and a word: filled green when it answers now, half green when it is
+  // flaky, a red ring when it is down. A dash when the model has no such way in.
   function way(td, st, text, cls, title) {
     td.className = "way " + cls;
     if (!text || !st) {
