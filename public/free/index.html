@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Free tokens for Ethereum wallets | BitLLM</title>
+<link rel="canonical" href="https://bitllm.org/free/">
+<meta name="description" content="Held 0.1 ETH on December 1, 2026? Get 2 million free tokens a day on an uncensored DeepSeek. Sign one text message, no transaction.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BitLLM">
+<meta property="og:title" content="Free tokens for Ethereum wallets">
+<meta property="og:description" content="Held 0.1 ETH on December 1? Get 2 million free tokens a day. Sign one text message, no transaction.">
+<meta property="og:url" content="https://bitllm.org/free/">
+<meta property="og:image" content="https://bitllm.org/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo-128.png">
+<link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<div class="selvedge" aria-hidden="true"></div>
+<main class="claim" data-api="https://api.bitllm.org">
+  <header class="site">
+    <a class="mark" href="/"><img src="/favicon.svg" alt="" width="28" height="28">BitLLM</a>
+    <nav aria-label="Site">
+      <a href="/#use">Use</a>
+      <a href="/#share">Share</a>
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/bitllm-org/bitllm">Source</a>
+    </nav>
+  </header>
+
+  <h1>Free tokens for Ethereum wallets.</h1>
+  <p>Held 0.1 ETH on <span class="snap-date">December 1</span>? Get 2 million tokens a day of uncensored DeepSeek V4.1 Flash.</p>
+
+  <section id="step-address">
+    <h2><label for="address">1. Your address</label></h2>
+    <form id="check">
+      <div class="row">
+        <input id="address" name="address" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="address-note">
+        <button class="act" type="submit">Check</button>
+      </div>
+    </form>
+    <div class="row" id="connect"></div>
+    <p class="status" id="address-note" role="status"></p>
+  </section>
+
+  <section id="step-sign">
+    <h2>2. Sign a text message</h2>
+    <p>Not a transaction. It approves nothing and moves nothing: it only proves the address is yours.</p>
+    <p class="small" id="no-wallet" hidden>No wallet in this browser. Open this page in your wallet's app, or sign elsewhere and paste the signature.</p>
+    <div id="sign-body" hidden>
+      <div class="row" id="wallets"></div>
+      <p class="status" id="sign-note" role="status"></p>
+      <details class="hand" id="elsewhere">
+        <summary>Sign elsewhere and paste</summary>
+        <p>Sign exactly this text:</p>
+        <div class="cmd prompt">
+          <pre id="message"></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <p>Or with <a href="https://getfoundry.sh">Foundry</a>:</p>
+        <div class="cmd long">
+          <pre id="cast"></pre>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <form id="paste">
+          <label class="field" for="signature">Signature</label>
+          <div class="row">
+            <input id="signature" name="signature" type="text" placeholder="0x..." autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="act" type="submit">Get key</button>
+          </div>
+        </form>
+        <p class="status" id="paste-note" role="status"></p>
+      </details>
+    </div>
+  </section>
+
+  <section id="step-key">
+    <h2>3. Use your key</h2>
+    <div id="key-body" hidden>
+      <div class="cmd">
+        <pre id="key"></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <p class="status" id="terms"></p>
+      <p>Shown once. Lost it? Sign again for a new one.</p>
+      <h3>Claude Code</h3>
+      <div class="cmd">
+        <pre id="claude"></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+      <h3>OpenAI clients</h3>
+      <div class="cmd">
+        <pre id="openai"></pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <ul class="points">
+      <li>The balance on <span class="snap-date">December 1</span> counts, not today's. One key per address.</li>
+      <li>Everyone shares a daily limit, first come, first served.</li>
+      <li>Not private: an automatic check reads prompts for abuse. Attacks, fraud or other abuse end your key.</li>
+      <li>Validator? <a href="/stakers/">Stakers get 10 million a day.</a></li>
+    </ul>
+    <details class="hand">
+      <summary>Let your agent do it</summary>
+      <div class="cmd prompt">
+        <pre>Get me a free BitLLM key for my Ethereum wallet by following https://api.bitllm.org/wallets, then set up my coding tool with it. Show me the message to sign and wait for my signature.</pre>
+        <button class="copy" type="button">Copy</button>
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <ul class="links">
+      <li><a href="/docs/#privacy">Privacy</a></li>
+      <li><a href="https://github.com/bitllm-org/bitllm-gateway">Gateway source</a></li>
+    </ul>
+  </footer>
+</main>
+<script src="/free/free.js"></script>
+</body>
+</html>
