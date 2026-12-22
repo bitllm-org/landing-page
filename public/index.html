@@ -71,13 +71,13 @@
   <p class="cap"><span id="map-note" aria-live="polite">Loading live data...</span> <span id="map-time"></span></p>
   <div class="tbl" id="models">
     <table class="live">
-      <thead><tr><th>Model</th><th title="Share of our test rounds in the last 2 hours that got an answer">Last 2h</th><th title="Tokens per second once text starts, over the last 24 hours">tok/s</th><th class="wide" title="How long a short answer usually took to start">Time</th><th title="USD per million tokens, input / output, through the pool at api.bitllm.org">Price</th></tr></thead>
-      <tbody id="map-models"><tr><td colspan="5">Loading...</td></tr></tbody>
+      <thead><tr><th>Model</th><th title="Free from the network, no account">Free</th><th title="USD per million tokens, input / output, at api.bitllm.org">Paid</th><th title="Tokens per second once text starts, over the last 24 hours">tok/s</th></tr></thead>
+      <tbody id="map-models"><tr><td colspan="4">Loading...</td></tr></tbody>
     </table>
   </div>
   <button class="more-rows" id="models-more" type="button" aria-controls="map-models" aria-expanded="false" hidden>Show more</button>
   <p class="small" id="models-why" hidden>Folded away: small models (under 14B by their name), models with too few tests, under 75% answered over the last 2 hours or under half over the last day, no answer just now, or a name that is not a known open model.</p>
-  <p class="small">Last 2h: share of our test requests that got an answer. tok/s: speed once text starts. Price: USD per million tokens in / out, paid through <a href="https://api.bitllm.org/">the pool</a>; free ones are free from the network, within each server's own limits. When several sharers serve a model, each has its own line. Servers name their own models. <a href="/docs/#map">How we test</a>.</p>
+  <p class="small legend"><span><i class="dot ok"></i>answers now</span> <span><i class="dot some"></i>some tests fail</span> <span><i class="dot down"></i>down</span> <span>Paid: USD per million tokens in / out, at <a href="https://api.bitllm.org/">api.bitllm.org</a>.</span> <a href="/docs/#map">How we test</a>.</p>
   <h2 id="share">Share a model</h2>
   <p>Point BitLLM at your vLLM, SGLang, llama.cpp, Ollama or LM Studio server:</p>
   <div class="cmd">

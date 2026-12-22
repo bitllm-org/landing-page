@@ -10,6 +10,7 @@
   --soft: #4f64a3;
   --stitch: #b6c3e6;
   --red: #d5382c;
+  --green: #1d8a4e;
   --head: "Poppins", "Avenir Next", "Century Gothic", "URW Gothic", sans-serif;
   --text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -91,7 +92,7 @@ td { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--stitch); ver
 th:last-child, td:last-child { padding-right: 0; }
 #map-models td { vertical-align: baseline; }
 #map-models td:first-child { font: .84rem/1.7 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
-.live th:nth-child(n+2), #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live th:nth-child(4), #map-models .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #map-models .dim { color: var(--soft); }
 #map-models .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .7rem; margin: .2rem 0 .1rem; }
 #map-models .by { font: .8rem/1.4 var(--text); color: var(--soft); }
@@ -102,6 +103,19 @@ th:last-child, td:last-child { padding-right: 0; }
 .day .most { height: 9px; background: var(--ink); }
 .day .few { height: 5px; background: var(--red); }
 .day .none { height: 2px; background: var(--red); }
+/* Free and paid: a dot and a word each. Green answers now, red is down. */
+#map-models .way { white-space: nowrap; font: .84rem/1.7 var(--text); }
+#map-models .way.none { color: var(--stitch); }
+#map-models .way.down { color: var(--soft); }
+#map-models .way a { text-decoration: none; font-variant-numeric: tabular-nums; }
+#map-models .way a:hover { text-decoration: underline; }
+#map-models .tps { color: var(--soft); }
+.dot { display: inline-block; width: .72em; height: .72em; margin-right: .42em; border-radius: 50%; vertical-align: -.04em; }
+.dot.ok { background: var(--green); }
+.dot.some { background: linear-gradient(90deg, var(--green) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--green); }
+.dot.down { box-shadow: inset 0 0 0 1.5px var(--red); }
+.legend span { white-space: nowrap; margin-right: .6rem; }
+.legend span:nth-child(4) { white-space: normal; }
 #map-models .sealed { margin-left: .4rem; color: var(--red); font: 600 .8rem var(--text); }
 .more-rows { margin: 0 0 .8rem; padding: .5rem 0; border: 0; background: none; color: var(--ink); font: 600 .9rem var(--text); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .more-rows:hover { color: var(--red); }
@@ -155,7 +169,14 @@ th:last-child, td:last-child { padding-right: 0; }
 
 @media (max-width: 600px) {
   .lb .wide, .live .wide { display: none; }
-  #map-models .price { white-space: normal; min-width: 4.2rem; }
+  /* On a phone each model is one block: the name, then its ways in on one line. */
+  .live thead { display: none; }
+  #map-models tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.1rem; padding: .55rem 0; border-bottom: 1px solid var(--stitch); }
+  #map-models td { padding: 0; border: 0; }
+  #map-models td:first-child { flex: 1 0 100%; }
+  #map-models .way.none { display: none; }
+  #map-models .tps { margin-left: auto; }
+  #map-models .tps:not(:empty)::after { content: " tok/s"; }
   .lb th, .lb td { padding-right: .55rem; }
   .lb td:first-child, .lb th:first-child { width: 2.6rem; }
   .lb th:last-child, .lb td:last-child { padding-right: 0; }
