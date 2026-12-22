@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-FILES="public/404.html public/index.html public/home.js public/docs/index.html public/stakers/index.html public/stakers/stakers.js public/llms.txt public/llms-share.txt public/llms-reference.txt public/install.sh public/install.ps1"
+FILES="public/404.html public/index.html public/home.js public/docs/index.html public/stakers/index.html public/stakers/stakers.js public/free/index.html public/free/free.js public/llms.txt public/llms-share.txt public/llms-reference.txt public/install.sh public/install.ps1"
 for f in $FILES; do
   [ -s "$f" ] || { echo "check: $f is missing or empty" >&2; exit 1; }
 done
@@ -11,6 +11,7 @@ sh -n public/install.sh
 node --check src/index.js
 node --check public/home.js
 node --check public/stakers/stakers.js
+node --check public/free/free.js
 node scripts/test-worker.mjs
 
 if grep -n 'bitllm-network' $FILES; then
@@ -22,7 +23,7 @@ python3 - <<'PY'
 import pathlib, re, sys
 
 base = pathlib.Path("public")
-pages = [base / "index.html", base / "docs" / "index.html", base / "stakers" / "index.html", base / "404.html"]
+pages = [base / "index.html", base / "docs" / "index.html", base / "stakers" / "index.html", base / "free" / "index.html", base / "404.html"]
 missing = []
 for page in pages:
     html = page.read_text(encoding="utf-8")
@@ -53,13 +54,13 @@ if missing:
     sys.exit(1)
 PY
 
-if grep -n '—' public/index.html public/home.js public/docs/index.html public/stakers/* public/llms*.txt; then
+if grep -n '—' public/index.html public/home.js public/docs/index.html public/stakers/* public/free/* public/llms*.txt; then
   echo "check: user-facing copy has no em dashes (see AGENTS.md in bitllm-org/bitllm)" >&2
   exit 1
 fi
 
-[ "$(grep -c '^  Content-Security-Policy: ' public/_headers)" = 3 ] || {
-  echo "check: public/_headers must set a Content-Security-Policy on /, /docs/ and /stakers/" >&2
+[ "$(grep -c '^  Content-Security-Policy: ' public/_headers)" = 4 ] || {
+  echo "check: public/_headers must set a Content-Security-Policy on /, /docs/, /stakers/ and /free/" >&2
   exit 1
 }
 

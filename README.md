@@ -11,6 +11,7 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 |---|---|
 | `public/index.html`, `public/home.js` | the landing page and its script. The page is for two readers, someone who wants to use models and someone who wants to share one: why, one install line, a short section for each, then the live map, the models online with how many nodes serve each and how fast it answers, and the ranking. Everything else is on the docs page. The page reads without the script; the script adds the live data |
 | `public/docs/index.html` | the architecture page: discovery, connectivity, request path, receipts, audits, privacy |
+| `public/stakers/`, `public/free/` | claim pages for free API keys: Ethereum stakers, and wallets that held 0.1 ETH at the December 1 snapshot. They talk to api.bitllm.org (`/stakers`, `/wallets`); the free page also reports anonymous funnel steps to `/wallets/event` |
 | `public/site.css` | the one stylesheet shared by both pages: white, blue, one column. It no longer follows the dashboard's dark tokens |
 | `public/fonts/` | Poppins SemiBold (OFL), latin subset, for headings. Prose and code use the system's own fonts |
 | `public/world.svg`, `public/stitch.svg` | the world outline and the one cross stitch the map is drawn with: the stylesheet tiles the stitch and cuts it to the land |
