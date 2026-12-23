@@ -53,7 +53,7 @@
     <button class="copy" type="button">Copy</button>
   </div>
   <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code></p>
-  <p>Ask something, with a model marked Free in the table below (or <a href="https://bitllm.org/models.txt">as text</a>) in place of <code>NAME</code>:</p>
+  <p>In a second terminal, ask something, with a model marked Free in the table below (or <a href="https://bitllm.org/models.txt">as text</a>) in place of <code>NAME</code>:</p>
   <div class="cmd">
     <pre>curl http://127.0.0.1:7778/v1/chat/completions \
   -d '{"model":"NAME","messages":[{"role":"user","content":"Hello"}]}'</pre>
