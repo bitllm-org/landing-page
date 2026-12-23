@@ -202,10 +202,11 @@ const isSealed = id => id.startsWith("tee/");
     return (rate + z2 / (2 * n) - z * Math.sqrt(rate * (1 - rate) / n + z2 / (4 * n * n))) / (1 + z2 / n);
   }
 
-  // Models a reader can use now come first: answering, then busy. Then the more
+  // Models that answer for free now come first, then those that answer paid
+  // requests, then busy ones. Then the more
   // reliable, then more nodes, then the faster, then the name. Times shown as
   // "under 1 s" count as equally fast, so rows do not swap on jitter.
-  const TIER = { ok: 0, busy: 1, failed: 3 };
+  const TIER = { ok: 0, busy: 1, closed: 2, failed: 3 };
   function order(models) {
     const key = m => {
       const h = Object.hasOwn(rel, m.id) ? rel[m.id] : null;
@@ -224,10 +225,11 @@ const isSealed = id => id.startsWith("tee/");
       const b = size(m.id), small = b !== null && b < SMALL_B;
       const fold = tier > 1 || small || !OPEN.test(m.id) || rate === null || rate < MIN_RATE ||
         (recent !== null ? recent < SHOW_RECENT : rate < SHOW_RECENT);
-      return { m, h, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, small, fold };
+      const free = ways(m, h, tier).free === "ok";
+      return { m, h, free, rate, recent, sure: rate === null ? -1 : sure(rate, h.tests), tier, ms, by, small, fold };
     };
     // In the folded part the small models come last, after the large ones that are only flaky.
-    return models.map(key).sort((a, b) => a.fold - b.fold || a.small - b.small || a.tier - b.tier || b.sure - a.sure ||
+    return models.map(key).sort((a, b) => a.fold - b.fold || a.small - b.small || b.free - a.free || a.tier - b.tier || b.sure - a.sure ||
       b.m.nodes - a.m.nodes || Math.max(a.ms, 1000) - Math.max(b.ms, 1000) || a.m.id.localeCompare(b.m.id));
   }
 

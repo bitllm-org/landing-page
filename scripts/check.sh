@@ -9,6 +9,7 @@ for f in $FILES; do
 done
 sh -n public/install.sh
 node --check src/index.js
+node --check src/models-text.js
 node --check public/home.js
 node --check public/stakers/stakers.js
 node --check public/free/free.js
