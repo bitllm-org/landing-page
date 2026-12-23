@@ -20,8 +20,9 @@ setup page and lives in [bitllm-org/bitllm](https://github.com/bitllm-org/bitllm
 | `public/llms-share.txt`, `public/llms-reference.txt` | the same for sharing a model server, and the details a first setup does not need: errors, access rules, sealed models, local API |
 | `public/install.sh`, `public/install.ps1` | the one-line installers served at https://bitllm.org/install.sh and `/install.ps1` |
 | `public/_headers` | headers on files, including HSTS and the Content-Security-Policy on `/` and `/docs/`; a new script or API origin goes here |
+| `src/models-text.js` | makes https://bitllm.org/models.txt from the two snapshots: which models answer for free now, which are paid only and which do not answer. The errors of a node and `llms.txt` send people there |
 | `src/index.js` | the Worker: a cron that keeps the live snapshots fresh and copies them from KV to R2. Files in `public/` bypass it |
-| `public/_redirects` | sends `/network.json` and `/ranking.json` to the R2 copies. Like files, it costs no Worker request |
+| `public/_redirects` | sends `/network.json`, `/ranking.json` and `/models.txt` to the R2 copies. Like files, it costs no Worker request |
 | `wrangler.jsonc` | Worker name, assets directory, KV binding and custom domains |
 | `scripts/check.sh` | the check that runs before every deploy |
 

@@ -2,6 +2,7 @@
 // reaches this code: the assets layer answers it, so the headers on those files
 // live in public/_headers. What is left here is the cron, which keeps the live
 // snapshots in R2 fresh, and the 404 for anything no file matches.
+import { modelsText } from "./models-text.js";
 import { withProbes } from "./probes.js";
 
 const REPO = "bitllm-org/bitllm";
@@ -45,7 +46,7 @@ export default {
     // Cloudflare's cache answers them: no Worker request per reader, so a
     // traffic spike cannot use up the Worker's daily requests and blank the
     // map. Copy each KV key there when it changed.
-    if (env.DATA) ctx.waitUntil(Promise.all([mirror(env, "network"), mirror(env, "ranking", NO_RANKING)]));
+    if (env.DATA) ctx.waitUntil(mirrorAll(env));
     // The snapshot itself shows whether the loop works. Only write the probe
     // key when dispatch fails, avoiding 96 extra KV writes/day on healthy ticks.
     if (outcome.startsWith("failed ")) {
@@ -107,27 +108,46 @@ async function dispatch(env, workflow) {
   return `failed ${res.status} ${text.slice(0, 80)}`;
 }
 
+// mirrorAll copies both snapshots, and makes models.txt from the two.
+async function mirrorAll(env) {
+  const [network, ranking] = await Promise.all([mirror(env, "network"), mirror(env, "ranking", NO_RANKING)]);
+  if (!network || !ranking) return;
+  try {
+    await putIfNew(env, "models.txt", "text/plain; charset=utf-8", modelsText(network, ranking));
+  } catch (err) {
+    console.error("models.txt failed:", err);
+  }
+}
+
+// putIfNew writes an R2 object unless it already holds the same. sum is the
+// hash of what it was made from. It returns false when change() finds the source
+// older than what R2 holds.
+async function putIfNew(env, name, contentType, source, change) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const have = await env.DATA.head(name);
+  if (have?.customMetadata?.sha256 === sum) return true;
+  const body = have && change ? await change() : source;
+  if (!body) return false;
+  await env.DATA.put(name, body, {
+    httpMetadata: { contentType, cacheControl: "public, max-age=60" },
+    customMetadata: { sha256: sum },
+  });
+  return true;
+}
+
 // mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
 // The KV value's hash is kept on the object, so an unchanged snapshot costs
 // one KV read and one R2 head a minute, and no write. `empty` stands in for a
 // key nothing has written, so that the page gets an empty list and not a 404.
+// It returns the snapshot, or nothing when it is not the newest one.
 async function mirror(env, key, empty) {
   try {
     const raw = (await env.NETWORK.get(key)) ?? empty;
     if (!raw) return;
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-    const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const have = await env.DATA.head(`${key}.json`);
-    if (have?.customMetadata?.sha256 === sum) return;
-    let body = raw;
-    if (have && key === "network") {
-      body = withProbes(raw, await (await env.DATA.get(`${key}.json`))?.text());
-      if (!body) return;
-    }
-    await env.DATA.put(`${key}.json`, body, {
-      httpMetadata: { contentType: "application/json", cacheControl: "public, max-age=60" },
-      customMetadata: { sha256: sum },
-    });
+    const name = `${key}.json`;
+    const merged = async () => withProbes(raw, await (await env.DATA.get(name))?.text());
+    if (await putIfNew(env, name, "application/json", raw, key === "network" ? merged : undefined)) return raw;
   } catch (err) {
     console.error(`${key}.json: R2 mirror failed:`, err);
   }

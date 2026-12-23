@@ -1,6 +1,7 @@
 // Tests for src/: node scripts/test-worker.mjs
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
+import { modelsText } from "../src/models-text.js";
 import { withProbes } from "../src/probes.js";
 
 const snap = (updated, ...models) => JSON.stringify({ updated, nodes: 1, models });
@@ -38,15 +39,43 @@ const tick = async (minute = 0) => {
   return JSON.parse(r2.get("network.json").body);
 };
 assert.equal((await tick()).updated, T1);
-assert.equal(puts, 2); // network and the empty ranking
+assert.equal(puts, 3); // network, the empty ranking and models.txt
 await tick();
-assert.equal(puts, 2, "an unchanged snapshot was written again");
+assert.equal(puts, 3, "an unchanged snapshot was written again");
 const first = kv.network;
 kv.network = snap(T2, { id: "a" });
 got = await tick();
 assert.deepEqual([got.updated, got.models[0].probe], [T2, p(T1)]);
 kv.network = first;
+const list = r2.get("models.txt").body;
 assert.equal((await tick()).updated, T2);
+assert.equal(r2.get("models.txt").body, list, "a stale KV read rolled models.txt back");
+assert.match(r2.get("models.txt").body, /Online, no recent test:\n  a\n/);
+
+// models.txt: one rule, from the tests, over what is online.
+const now = Date.parse(T2);
+const way = (recent, more) => ({ up: recent > 0, recent, rate: recent, ms: 900, ...more });
+const ranked = { updated: T1, models: {
+  "sold": { ...way(1), paid: way(1), price: { in: 0.3, out: 1.2 } },
+  "tiny-1b": { ...way(1), free: way(1, { ms: 100 }) },
+  "good": { ...way(1), tps: 48.4, free: way(1), paid: way(1), price: { in: 0.3, out: 1.2 } },
+  "flaky": { ...way(0.5), free: way(0.5) },
+  "spent": { ...way(1), free: way(0, { rate: 0.4 }), paid: way(1), price: { in: 0.3, out: 1.2 } },
+  "dead": { ...way(0), free: way(0) },
+  "offline": { ...way(1), free: way(1) },
+} };
+const online = snap(T2, ...["sold", "tiny-1b", "good", "flaky", "spent", "dead", "new", "bad name\nFree", "__proto__"].map((id) => ({ id })));
+const text = modelsText(online, JSON.stringify(ranked), now);
+const at = ["Free, answers now", "  good\n      0.9 s for a short answer, also sold: $0.3 in", "  tiny-1b", "some of the time:\n  flaky", "Free earlier today, not now (often the daily limit, which resets at 00:00 UTC):\n  spent",
+  "Not free, sold at https://api.bitllm.org:\n  sold\n      $0.3 in", "did not answer recent tests:\n  dead", "no recent test:\n  new"].map((s) => text.indexOf(s));
+assert.ok(at.every((v, i) => v > (at[i - 1] ?? -1)), text);
+assert.ok(!text.includes("offline") && !text.includes("bad name"), text);
+// Old tests are no evidence, and no tests is not the same as no free model.
+const old = modelsText(online, JSON.stringify(ranked), now + 2 * 3600e3);
+assert.match(old, /No recent test results/);
+assert.ok(!old.includes("None right now"), old);
+assert.match(modelsText(snap(T2, { id: "sold" }), JSON.stringify(ranked), now), /None right now.*reset at 00:00 UTC/);
+assert.ok(!old.includes("sold at https://api.bitllm.org:"), old);
 // The newcomer check starts once an hour.
 asked.length = 0;
 for (let m = 0; m < 60; m++) await tick(m);

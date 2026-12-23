@@ -37,17 +37,21 @@ To become a member the user needs an Ethereum address, an invite from a member, 
 
 ## Errors
 
-- `503 no peer serves model X`: nobody serves that name right now. Run `bitllm models --test` and use a model that works now.
+- `503 no peer serves model X`: nobody serves that name right now. See https://bitllm.org/models.txt, then `bitllm models --test NAME`, and use a model that works now.
 - `503 your own model server is down ...`: the user shares this model, their server is down, and the request stayed on this machine. Start the server, or add `--peer-fallback` to use peers, which can read the requests.
 - `503 X is served only sealed to a TEE: ask for tee/X`: that model exists only as a sealed model. Use the `tee/` name from `/v1/models`.
 - `502 could not verify the TEE that serves this model, so nothing was sent: ...`: the TEE's attestation did not pass this node's checks, so the request stayed on this machine. Retry later or use another model; do not fall back to sending the same content to a model that is not sealed without asking the user.
-- `403 this server takes only chat requests sealed to its TEE (end-to-end encrypted); update bitllm to use it`: this node is older than the sealed model needs. Run `bitllm update`.
+- `403 this server takes only chat requests sealed to its TEE ...`: the request was not sealed. Ask for the model by its `tee/` name. If `/v1/models` lists no such name, this node is too old: check `curl -s http://127.0.0.1:7778/status` for the version that is really running (an old node can still hold the port), then run `bitllm update` and restart it.
 - `429 busy ...`: every server is full, or this node is uninvited on a closed server. The gateway waited up to 60 seconds on the server's own queue; retry later.
+- `403 not allowed: this server is paid only ...`: it gives no free tokens, today or later. Use another model (https://bitllm.org/models.txt), or buy this one at https://api.bitllm.org if it is sold there. `this model's servers answer only nodes that pay or that their owner listed` means the same.
+- `403 not allowed: this server serves only invited nodes ...`: the user needs an invite from a member. Until then, use another model.
+- `429 this server's free capacity for today is used up ...`: its free tokens are spent until 00:00 UTC. A paid-only server on v0.8.25 or older says the same, and for it waiting does not help: https://bitllm.org/models.txt lists it as not free, or as not answering.
+- `502 ... Monthly account spend limit reached`, or another error of a host's own model server: only the host can fix it. Use another model.
 - `429 daily free quota ... used up`: only if the owner set a quota; another server may still answer, or wait until 00:00 UTC.
 - `400 At most N image(s) may be provided in one prompt`: the serving model takes at most N images per request, and the server that answered runs an older bitllm (current servers keep only the newest N images instead). Start a new agent session to drop old screenshots, or retry later.
 - `403 not allowed: this server serves only the peers its owner listed with --allow ...`: every server for that model serves only its own list. The message includes this node's id; the user can send it to that server's owner, or use another model.
 - `403 not allowed: this server declines requests from this peer`: the server owner denied this node with `--deny`. A v0.5.1+ gateway skips that server and tries another; if it is the only one serving the model, use another model.
-- `502 all peers failed: failed to dial any server for X ...` or `context deadline exceeded`: no server for that model could be reached. Do these in order: (1) run `bitllm models --test` and use a model that works now; (2) `bitllm update`, then restart the node, since older releases reach servers behind NAT less reliably; (3) wait a minute and retry, since a server may be renewing its relay slot; (4) on a network that blocks outbound UDP or port 4001 (some offices, schools, hotels), try another network or a VPN. If it still fails, the user can open an issue at https://github.com/bitllm-org/bitllm/issues with the exact error, the time in UTC and the node id from `curl -s http://127.0.0.1:7778/status`.
+- `502 all peers failed: failed to dial any server for X ...` or `context deadline exceeded`: no server for that model could be reached. Do these in order: (1) take a name from the first group of https://bitllm.org/models.txt, check it with `bitllm models --test NAME`, and use it; (2) `bitllm update`, then restart the node, since older releases reach servers behind NAT less reliably; (3) wait a minute and retry, since a server may be renewing its relay slot; (4) on a network that blocks outbound UDP or port 4001 (some offices, schools, hotels), try another network or a VPN. If it still fails, the user can open an issue at https://github.com/bitllm-org/bitllm/issues with the exact error, the time in UTC and the node id from `curl -s http://127.0.0.1:7778/status`.
 - `all peers refused: not allowed: this server declines requests from this peer`: the only server(s) for that model refused this node id. Use another model. If the user believes it is a mistake, they can send the node id to the server owner, or open an issue at https://github.com/bitllm-org/bitllm/issues for the hosts the BitLLM maintainers run.
 - `403 use http://127.0.0.1 or http://localhost`: the gateway only accepts local hostnames. Use 127.0.0.1, not the machine's LAN name.
 - `401 this gateway has a key`: the node runs with `--gateway-key`. Send the key as `Authorization: Bearer` or `x-api-key`.
@@ -55,7 +59,7 @@ To become a member the user needs an Ethereum address, an invite from a member, 
 
 ## Local API
 
-- `GET /v1/models`: each entry has an `id`, `nodes` (how many peers serve it), `privacy` (`operator-trusted` or `tee-e2ee`) and, when the servers state it, `context_length`. Models that answered this node recently come first.
+- `GET /v1/models`: each entry has an `id`, `nodes` (how many peers serve it), `privacy` (`operator-trusted` or `tee-e2ee`) and, when the servers state it, `context_length`. Models that answered this node recently come first. From v0.8.26 `state` says what to expect: `answered`, `untested`, `failing` or `not_free`.
 - `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/messages`: inference.
 - `GET /status`: version, peer id, connections, models served, slots in use, requests queued, the
   last update check and its signature result.
