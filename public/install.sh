@@ -60,7 +60,7 @@ mv -f "$tmp/bitllm" "$DIR/bitllm"
 
 case ":$PATH:" in
   *":$DIR:"*) cmd=bitllm ;;
-  *) cmd="$DIR/bitllm"; echo "note: $DIR is not on your PATH" ;;
+  *) cmd="$DIR/bitllm"; echo "note: $DIR is not on your PATH. To run it as just bitllm, add this line to your shell profile:"; echo "  export PATH=\"$DIR:\$PATH\"" ;;
 esac
 echo
 echo "Installed. Start it with:  $cmd"
