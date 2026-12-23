@@ -53,12 +53,18 @@
     <button class="copy" type="button">Copy</button>
   </div>
   <p class="small">Windows: <code>irm https://bitllm.org/install.ps1 | iex</code></p>
-  <p>Then point any client at your node, with the name of a model marked Free in the table below:</p>
+  <p>In a second terminal, ask something, with a model marked Free in the table below (or <a href="https://bitllm.org/models.txt">as text</a>) in place of <code>NAME</code>:</p>
+  <div class="cmd">
+    <pre>curl http://127.0.0.1:7778/v1/chat/completions \
+  -d '{"model":"NAME","messages":[{"role":"user","content":"Hello"}]}'</pre>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <p>Or point any client at your node:</p>
   <ul class="points">
     <li>OpenAI clients: base URL <code>http://127.0.0.1:7778/v1</code>, any API key.</li>
     <li>Claude Code and other agents: open <code>http://127.0.0.1:7778</code> and copy the settings for your tool.</li>
   </ul>
-  <p class="small">The machine that answers can read your prompt, unless the model is marked encrypted. Requests through api.bitllm.org <a href="/docs/#pool-privacy">can be read by the pool</a> in any case. Do not send secrets. <a href="/docs/">Docs</a>.</p>
+  <p class="small">The machine that answers can read your prompt, unless the model is marked encrypted (its name starts with <code>tee/</code>). Requests through api.bitllm.org <a href="/docs/#pool-privacy">can be read by the pool</a> in any case. Do not send secrets. <a href="/docs/">Docs</a>.</p>
 
   <h2 id="network">Models online now</h2>
   <div class="cloth" id="map" hidden>

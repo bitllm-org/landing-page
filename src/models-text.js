@@ -48,7 +48,8 @@ export function modelsText(network, ranking, now = Date.now()) {
   return [
     "# BitLLM: which models answer now\n",
     `Tests by a node of the maintainers that pays nothing and is no member. A brand-new node can get less.\nOnline list: ${stamp(net.updated)}. Tests: ${stamp(rank.updated)}, every 10 minutes.\n` +
-      "Your node may see it differently: check with `bitllm models --test NAME`.\nNames are chosen by the hosts. Nothing here proves which model is behind a name.\n",
+      "Your node may see it differently: check with `bitllm models --test NAME`.\nNames are chosen by the hosts. Nothing here proves which model is behind a name.\n" +
+      "A name that starts with tee/ is encrypted: asked through your own node, its host cannot read your messages. The host of any other model can read them, and may pass them on.\n",
     section("free", "Free, answers now (each server has its own daily limit):",
       !tested ? "No recent test results. Run `bitllm models --test`, which asks every model from your machine." :
       "None right now, but look at the next groups. Daily free limits reset at 00:00 UTC. Other ways: https://bitllm.org/free/ and https://api.bitllm.org"),

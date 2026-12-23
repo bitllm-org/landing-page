@@ -73,6 +73,7 @@ assert.ok(!text.includes("offline") && !text.includes("bad name"), text);
 // Old tests are no evidence, and no tests is not the same as no free model.
 const old = modelsText(online, JSON.stringify(ranked), now + 2 * 3600e3);
 assert.match(old, /No recent test results/);
+assert.match(old, /starts with tee\/ is encrypted/);
 assert.ok(!old.includes("None right now"), old);
 assert.match(modelsText(snap(T2, { id: "sold" }), JSON.stringify(ranked), now), /None right now.*reset at 00:00 UTC/);
 assert.ok(!old.includes("sold at https://api.bitllm.org:"), old);
