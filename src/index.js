@@ -120,33 +120,34 @@ async function mirrorAll(env) {
 }
 
 // putIfNew writes an R2 object unless it already holds the same. sum is the
-// hash of what it was made from.
+// hash of what it was made from. It returns false when change() finds the source
+// older than what R2 holds.
 async function putIfNew(env, name, contentType, source, change) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
   const sum = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const have = await env.DATA.head(name);
-  if (have?.customMetadata?.sha256 === sum) return;
+  if (have?.customMetadata?.sha256 === sum) return true;
   const body = have && change ? await change() : source;
-  if (!body) return;
+  if (!body) return false;
   await env.DATA.put(name, body, {
     httpMetadata: { contentType, cacheControl: "public, max-age=60" },
     customMetadata: { sha256: sum },
   });
+  return true;
 }
 
 // mirror copies a KV snapshot to R2 as <key>.json when KV holds a newer one.
 // The KV value's hash is kept on the object, so an unchanged snapshot costs
 // one KV read and one R2 head a minute, and no write. `empty` stands in for a
 // key nothing has written, so that the page gets an empty list and not a 404.
-// It returns the snapshot.
+// It returns the snapshot, or nothing when it is not the newest one.
 async function mirror(env, key, empty) {
   try {
     const raw = (await env.NETWORK.get(key)) ?? empty;
     if (!raw) return;
     const name = `${key}.json`;
     const merged = async () => withProbes(raw, await (await env.DATA.get(name))?.text());
-    await putIfNew(env, name, "application/json", raw, key === "network" ? merged : undefined);
-    return raw;
+    if (await putIfNew(env, name, "application/json", raw, key === "network" ? merged : undefined)) return raw;
   } catch (err) {
     console.error(`${key}.json: R2 mirror failed:`, err);
   }
