@@ -4,7 +4,7 @@ Details that a first setup does not need. Setup: https://bitllm.org/llms.txt. Sh
 
 ## Privacy and the network
 
-- The machine that serves a request reads the prompt in plain text, unless the model's name starts with `tee/`.
+- The machine that serves a request reads the prompt in plain text, unless the model's name starts with `tee/`. Requests through the pool at api.bitllm.org can be read by its gateway in any case, and an abuse check keeps notes and excerpts: https://bitllm.org/docs/#pool-privacy
 - Peers can learn the user's IP address, from a direct connection or from the listen addresses a node sends when hole punching. If that matters to the user, run BitLLM behind a VPN.
 - The node binds the p2p port on all network interfaces. UPnP (asks the router to forward that port) and mDNS (looks for peers on the local network) are on by default. `--upnp=false`, `--mdns=false` and `--ipv6=false` turn these off.
 - A host can refuse any node, and may record the node id and address behind each receipt it countersigns (never the prompt).

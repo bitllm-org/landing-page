@@ -10,7 +10,7 @@ This file is for an AI agent that sets BitLLM up for a user. It covers the commo
 
 ## Before you start: tell the user
 
-- The machine that answers a request can read the prompt. Do not send secrets, credentials or private data. (Models whose name starts with `tee/` are the exception; see the reference.)
+- The machine that answers a request can read the prompt. Do not send secrets, credentials or private data. (Models whose name starts with `tee/` are the exception when asked through the user's own node; through api.bitllm.org the pool reads those too. See the reference.)
 - Other nodes can learn the user's IP address. A VPN hides it.
 - The network is not for attacking systems without permission, or for harming people. Hosts can refuse a node.
 
