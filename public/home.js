@@ -298,7 +298,7 @@ const isSealed = id => id.startsWith("tee/");
     if (isSealed(m.id)) {
       const a = document.createElement("a");
       a.className = "sealed"; a.href = "/docs/#privacy"; a.textContent = "encrypted";
-      a.title = "Whoever runs the node cannot read your messages, the answers or what tool calls contain. Tool names and definitions stay readable.";
+      a.title = "Whoever runs the node cannot read your messages, the answers or what tool calls contain. Tool names and definitions stay readable. This holds from your own node: through api.bitllm.org the pool can read them.";
       name.append(" ", a);
     }
     const sub = document.createElement("span");
